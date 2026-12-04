@@ -31,9 +31,17 @@ systemd=true
 [user]
 default=[USER NAME]
 :wq!
-$ sudo apt update && sudo apt upgrade -y && sudo apt dist-upgrade -y && sudo apt autoremove -y && sudo apt autoclean -y
+$ sudo apt update && sudo apt upgrade -y && sudo apt dist-upgrade -y
+$ sudo apt autoremove -y && sudo apt autoclean -y
+$ sudo apt autopurge -y && sudo apt autoclean -y
+～
+$ sudo apt install locales tzdata -y
 ～
 $ sudo apt install language-pack-ja-base language-pack-ja
+～
+$ sudo apt install task-japanese -y
+$ sudo apt install fonts-ipafont fonts-ipaexfont -y
+$ fc-list :lang=ja
 ～
 $ date
 Tue Jul 30 11:59:00 JST 2026
@@ -51,10 +59,8 @@ System Locale: LANG=ja_JP.UTF-8
 $ LANG=ja_JP.UTF-8
 $ date
 2026年  7月 30日 火曜日 11:59:59 JST
-$ sudo apt install manpages-ja -y
 ～
-$ sudo apt install fonts-ipafont fonts-ipaexfont -y
-～
+$ sudo apt install curl wget tar git -y
 $
 ```
 
@@ -65,8 +71,6 @@ $
 $ cd
 $ pwd
 ~
-$ sudo apt install git
-～
 $ mkdir -p ~/Prods
 $ cd ~/Prods
 $ pwd
@@ -115,6 +119,26 @@ $ cd
 $ pwd
 ~
 $ sudo apt install nodejs npm -y
+$ node -v
+～
+$ npm -v
+～
+$ npx -v
+～
+$ cd ./Prods/[REPOSITORY NAME]
+$ pwd
+~/Prods/[REPOSITORY NAME]
+$ npx blume init
+～
+$ npx blume dev
+～
+```
+
+or
+
+```console
+$ curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -
+$ sudo apt install -y nodejs
 $ node -v
 ～
 $ npm -v
