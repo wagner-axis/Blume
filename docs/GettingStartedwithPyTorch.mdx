@@ -2241,6 +2241,8 @@ be sure to call model.eval() method before inferencing to set the dropout and ba
 
 ### Saving and Loading Models with Shapes
 
+形状情報を含めたモデルの保存と読み込み
+
 When loading model weights, we needed to instantiate the model class first, because the class defines the structure of a network. We might want to save the structure of this class together with the model, in which case we can pass model (and not model.state_dict()) to the saving function:
 
 ```python
@@ -2260,6 +2262,8 @@ Note
 This approach uses Python pickle module when serializing the model, thus it relies on the actual class definition to be available when loading the model.
 
 ### Related Tutorials
+
+関連チュートリアル
 
 Saving and Loading a General Checkpoint in PyTorch
 
