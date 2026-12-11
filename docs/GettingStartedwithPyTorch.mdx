@@ -1433,6 +1433,8 @@ We can only perform gradient calculations using backward once on a given graph, 
 
 ### Disabling Gradient Tracking
 
+勾配追跡の無効化
+
 By default, all tensors with requires_grad=True are tracking their computational history and support gradient computation. However, there are some cases when we do not need to do that, for example, when we have trained the model and just want to apply it to some input data, i.e. we only want to do forward computations through the network. We can stop tracking computations by surrounding our computation code with torch.no_grad() block:
 
 ```python
@@ -1471,6 +1473,8 @@ To mark some parameters in your neural network as frozen parameters.
 To speed up computations when you are only doing forward pass, because computations on tensors that do not track gradients would be more efficient.
 
 ### More on Computational Graphs
+
+計算グラフについてさらに詳しく
 
 Conceptually, autograd keeps a record of data (tensors) and all executed operations (along with the resulting new tensors) in a directed acyclic graph (DAG) consisting of Function objects. In this DAG, leaves are the input tensors, roots are the output tensors. By tracing this graph from roots to leaves, you can automatically compute the gradients using the chain rule.
 
@@ -1863,6 +1867,8 @@ The Validation/Test Loop - iterate over the test dataset to check if model perfo
 Let’s briefly familiarize ourselves with some of the concepts used in the training loop. Jump ahead to see the Full Implementation of the optimization loop.
 
 ### Loss Function
+
+損失関数
 
 When presented with some training data, our untrained network is likely not to give the correct answer. Loss function measures the degree of dissimilarity of obtained result to the target value, and it is the loss function that we want to minimize during training. To calculate the loss we make a prediction using the inputs of our given data sample and compare it against the true data label value.
 
