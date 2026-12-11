@@ -7,6 +7,8 @@ sidebar:
 
 ## Learn the Basics
 
+基本を学ぶ
+
 Created On: Feb 09, 2021 | Last Updated: Jan 20, 2026 | Last Verified: Nov 05, 2024
 
 Authors: Suraj Subramanian, Seth Juarez, Cassie Breviu, Dmitry Soshnikov, Ari Bornstein
@@ -19,6 +21,8 @@ This tutorial assumes a basic familiarity with Python and Deep Learning concepts
 
 ### Running the Tutorial Code
 
+チュートリアルコードの実行
+
 You can run this tutorial in a couple of ways:
 
 In the cloud: This is the easiest way to get started! Each section has a “Run in Google Colab” link at the top, which opens an integrated notebook in Google Colab with the code in a fully-hosted environment.
@@ -26,6 +30,8 @@ In the cloud: This is the easiest way to get started! Each section has a “Run 
 Locally: This option requires you to set up PyTorch and TorchVision first on your local machine (installation instructions). Download the notebook or copy the code into your favorite IDE.
 
 ### How to Use this Guide
+
+このガイドの使い方
 
 If you’re familiar with other deep learning frameworks, check out the 0. Quickstart first to quickly familiarize yourself with PyTorch’s API.
 
@@ -42,11 +48,15 @@ If you’re new to deep learning frameworks, head right into the first section o
 
 ## Quickstart
 
+クイックスタート
+
 Created On: Feb 09, 2021 | Last Updated: May 06, 2026 | Last Verified: Not Verified
 
 This section runs through the API for common tasks in machine learning. Refer to the links in each section to dive deeper.
 
 ### Working with data
+
+データを扱う
 
 PyTorch has two primitives to work with data: torch.utils.data.DataLoader and torch.utils.data.Dataset. Dataset stores the samples and their corresponding labels, and DataLoader wraps an iterable around the Dataset.
 
@@ -138,6 +148,8 @@ Read more about loading data in PyTorch.
 
 ### Creating Models
 
+モデルの作成
+
 To define a neural network in PyTorch, we create a class that inherits from nn.Module. We define the layers of the network in the __init__ function and specify how data will pass through the network in the forward function. To accelerate operations in the neural network, we move it to the accelerator such as CUDA, MPS, MTIA, or XPU. If the current accelerator is available, we will use it. Otherwise, we use the CPU.
 
 ```python
@@ -186,6 +198,8 @@ Read more about building neural networks in PyTorch.
 
 ### Optimizing the Model Parameters
 
+モデルパラメータの最適化
+
 To train a model, we need a loss function and an optimizer.
 
 ```python
@@ -217,7 +231,6 @@ def train(dataloader, model, loss_fn, optimizer):
 ```
 
 We also check the model’s performance against the test dataset to ensure it is learning.
-
 
 ```python
 
@@ -333,6 +346,8 @@ Read more about Training your model.
 
 ### Saving Models
 
+モデルの保存
+
 A common way to save a model is to serialize the internal state dictionary (containing the model parameters).
 
 ```python
@@ -347,6 +362,8 @@ Saved PyTorch Model State to model.pth
 ```
 
 ### Loading Models
+
+モデルを読み込み中
 
 The process for loading a model includes re-creating the model structure and loading the state dictionary into it.
 
@@ -396,6 +413,8 @@ Read more about Saving & Loading your model.
 
 ## Tensors
 
+テンソル
+
 Created On: Feb 10, 2021 | Last Updated: Apr 30, 2026 | Last Verified: Nov 05, 2024
 
 Tensors are a specialized data structure that are very similar to arrays and matrices. In PyTorch, we use tensors to encode the inputs and outputs of a model, as well as the model’s parameters.
@@ -408,6 +427,8 @@ import numpy as np
 ```
 
 ### Initializing a Tensor
+
+テンソルの初期化
 
 Tensors can be initialized in various ways. Take a look at the following examples:
 
@@ -486,6 +507,8 @@ Zeros Tensor:
 
 ### Attributes of a Tensor
 
+テンソルの属性
+
 Tensor attributes describe their shape, datatype, and the device on which they are stored.
 
 ```python
@@ -506,6 +529,8 @@ Datatype of tensor: torch.float32
 Device tensor is stored on: cpu
 
 ### Operations on Tensors
+
+テンソルに対する演算
 
 Over 1200 tensor operations, including arithmetic, linear algebra, matrix manipulation (transposing, indexing, slicing), sampling and more are comprehensively described here.
 
@@ -631,9 +656,13 @@ In-place operations save some memory, but can be problematic when computing deri
 
 ### Bridge with NumPy
 
+NumPyによるブリッジ
+
 Tensors on the CPU and NumPy arrays can share their underlying memory locations, and changing one will change the other.
 
 #### Tensor to NumPy array
+
+テンソルからNumPy配列へ
 
 ```python
 t = torch.ones(5)
@@ -666,6 +695,8 @@ n: [2. 2. 2. 2. 2.]
 
 #### NumPy array to Tensor
 
+NumPy配列からテンソルへ
+
 ```python
 n = np.ones(5)
 t = torch.from_numpy(n)
@@ -688,6 +719,8 @@ n: [2. 2. 2. 2. 2.]
 
 ## Datasets & DataLoaders
 
+データセットとデータローダー
+
 Created On: Feb 09, 2021 | Last Updated: May 07, 2026 | Last Verified: Nov 05, 2024
 
 Code for processing data samples can get messy and hard to maintain; we ideally want our dataset code to be decoupled from our model training code for better readability and modularity. PyTorch provides two data primitives: torch.utils.data.DataLoader and torch.utils.data.Dataset that allow you to use pre-loaded datasets as well as your own data. Dataset stores the samples and their corresponding labels, and DataLoader wraps an iterable around the Dataset to enable easy access to the samples.
@@ -695,6 +728,8 @@ Code for processing data samples can get messy and hard to maintain; we ideally 
 PyTorch domain libraries provide a number of pre-loaded datasets (such as FashionMNIST) that subclass torch.utils.data.Dataset and implement functions specific to the particular data. They can be used to prototype and benchmark your model. You can find them here: Image Datasets, Text Datasets, and Audio Datasets
 
 ### Loading a Dataset
+
+データセットの読み込み
 
 Here is an example of how to load the Fashion-MNIST dataset from TorchVision. Fashion-MNIST is a dataset of Zalando’s article images consisting of 60,000 training examples and 10,000 test examples. Each example comprises a 28×28 grayscale image and an associated label from one of 10 classes.
 
@@ -772,6 +807,8 @@ Out:
 
 ### Iterating and Visualizing the Dataset
 
+データセットの反復処理と可視化
+
 We can index Datasets manually like a list: training_data[index]. We use matplotlib to visualize some samples in our training data.
 
 ```python
@@ -806,6 +843,8 @@ Sneaker, Coat, Sandal, Shirt, T-Shirt, Bag, Dress, Shirt, Sneaker
 ```
 
 ### Creating a Custom Dataset for your files
+
+ファイル用のカスタムデータセットを作成する
 
 A custom Dataset class must implement three functions: \_\_init\_\_, \_\_len\_\_, and \_\_getitem\_\_. Take a look at this implementation; the FashionMNIST images are stored in a directory img_dir, and their labels are stored separately in a CSV file annotations_file.
 
@@ -887,6 +926,8 @@ def __getitem__(self, idx):
 
 ### Preparing your data for training with DataLoaders
 
+DataLoadersを用いた学習用データの準備
+
 The Dataset retrieves our dataset’s features and labels one sample at a time. While training a model, we typically want to pass samples in “minibatches”, reshuffle the data at every epoch to reduce model overfitting, and use Python’s multiprocessing to speed up data retrieval.
 
 DataLoader is an iterable that abstracts this complexity for us in an easy API.
@@ -899,6 +940,8 @@ test_dataloader = DataLoader(test_data, batch_size=64, shuffle=True)
 ```
 
 ### Iterate through the DataLoader
+
+DataLoaderを反復処理する
 
 We have loaded that dataset into the DataLoader and can iterate through the dataset as needed. Each iteration below returns a batch of train_features and train_labels (containing batch_size=64 features and labels respectively). Because we specified shuffle=True, after we iterate over all batches the data is shuffled (for finer-grained control over the data loading order, take a look at Samplers).
 
@@ -926,9 +969,13 @@ Label: 2
 
 ### Further Reading
 
+Further Reading
+
 torch.utils.data API
 
 ## Transforms
+
+変換
 
 Created On: Feb 09, 2021 | Last Updated: May 07, 2026 | Last Verified: Not Verified
 
@@ -1011,11 +1058,15 @@ target_transform = v2.Lambda(
 
 ### Further Reading
 
+参考文献
+
 Getting started with transforms v2
 
 torchvision.transforms.v2 API
 
 ## Build the Neural Network
+
+ニューラルネットワークを構築する
 
 Created On: Feb 09, 2021 | Last Updated: Aug 25, 2026 | Last Verified: Not Verified
 
@@ -1033,6 +1084,8 @@ from torchvision import datasets, transforms
 
 ### Get Device for Training
 
+トレーニング用デバイスを入手する
+
 We want to be able to train our model on an accelerator such as CUDA, MPS, MTIA, or XPU. If the current accelerator is available, we will use it. Otherwise, we use the CPU.
 
 ```python
@@ -1047,6 +1100,8 @@ Using cuda device
 ```
 
 ### Define the Class
+
+クラスを定義する
 
 We define our neural network by subclassing nn.Module, and initialize the neural network layers in __init__. Every nn.Module subclass implements the operations on input data in the forward method.
 
@@ -1110,6 +1165,8 @@ Predicted class: tensor([6], device='cuda:0')
 ```
 
 ### Model Layers
+
+モデル層
 
 Let’s break down the layers in the FashionMNIST model. To illustrate it, we will take a sample minibatch of 3 images of size 28x28 and see what happens to it as we pass it through the network.
 
@@ -1219,6 +1276,8 @@ pred_probab = softmax(logits)
 
 ### Model Parameters
 
+モデルパラメータ
+
 Many layers inside a neural network are parameterized, i.e. have associated weights and biases that are optimized during training. Subclassing nn.Module automatically tracks all fields defined inside your model object, and makes all parameters accessible using your model’s parameters() or named_parameters() methods.
 
 In this example, we iterate over each parameter, and print its size and a preview of its values.
@@ -1266,9 +1325,13 @@ Layer: linear_relu_stack.4.bias | Size: torch.Size([10]) | Values : tensor([0.02
 
 ### Further Reading
 
+参考文献
+
 torch.nn API
 
 ## Automatic Differentiation with torch.autograd
+
+torch.autogradによる自動微分
 
 Created On: Feb 10, 2021 | Last Updated: Jan 16, 2024 | Last Verified: Nov 05, 2024
 
@@ -1290,6 +1353,8 @@ loss = torch.nn.functional.binary_cross_entropy_with_logits(z, y)
 ```
 
 ### Tensors, Functions and Computational graph
+
+テンソル、関数、および計算グラフ
 
 This code defines the following computational graph:
 
@@ -1661,15 +1726,21 @@ Previously we were calling backward() function without parameters. This is essen
 
 ### Further Reading
 
+参考文献
+
 Autograd Mechanics
 
 ## Optimizing Model Parameters
+
+モデルパラメータの最適化
 
 Created On: Feb 09, 2021 | Last Updated: Jul 31, 2026 | Last Verified: Nov 05, 2024
 
 Now that we have a model and data it’s time to train, validate and test our model by optimizing its parameters on our data. Training a model is an iterative process; in each iteration the model makes a guess about the output, calculates the error in its guess (loss), collects the derivatives of the error with respect to its parameters (as we saw in the previous section), and optimizes these parameters using gradient descent. For a more detailed walkthrough of this process, check out this video on backpropagation from 3Blue1Brown.
 
 ### Prerequisite Code
+
+前提コード
 
 We load the code from the previous sections on Datasets & DataLoaders and Build Model.
 
@@ -1755,6 +1826,8 @@ model = NeuralNetwork()
 
 ### Hyperparameters
 
+ハイパーパラメータ
+
 Hyperparameters are adjustable parameters that let you control the model optimization process. Different hyperparameter values can impact model training and convergence rates (read more about hyperparameter tuning)
 
 We define the following hyperparameters for training:
@@ -1772,6 +1845,8 @@ epochs = 5
 ```
 
 ### Optimization Loop
+
+最適化ループ
 
 Once we set our hyperparameters, we can then train and optimize our model with an optimization loop. Each iteration of the optimization loop is called an epoch.
 
@@ -1798,6 +1873,8 @@ loss_fn = nn.CrossEntropyLoss()
 
 ### Optimizer
 
+オプティマイザ
+
 Optimization is the process of adjusting model parameters to reduce model error in each training step. Optimization algorithms define how this process is performed (in this example we use Stochastic Gradient Descent). All optimization logic is encapsulated in the optimizer object. Here, we use the SGD optimizer; additionally, there are many different optimizers available in PyTorch such as ADAM and RMSProp, that work better for different kinds of models and data.
 
 We initialize the optimizer by registering the model’s parameters that need to be trained, and passing in the learning rate hyperparameter.
@@ -1815,6 +1892,8 @@ Backpropagate the prediction loss with a call to loss.backward(). PyTorch deposi
 Once we have our gradients, we call optimizer.step() to adjust the parameters by the gradients collected in the backward pass.
 
 ### Full Implementation
+
+完全な実装
 
 We define train_loop that loops over our optimization code, and test_loop that evaluates the model’s performance against our test data.
 
@@ -2032,6 +2111,8 @@ Done!
 
 ### Further Reading
 
+参考文献
+
 Loss Functions
 
 torch.optim
@@ -2039,6 +2120,8 @@ torch.optim
 Warmstart Training a Model
 
 ## Save and Load the Model
+
+モデルの保存と読み込み
 
 Created On: Feb 09, 2021 | Last Updated: Sep 25, 2025 | Last Verified: Nov 05, 2024
 
@@ -2050,6 +2133,8 @@ import torchvision.models as models
 ```
 
 ### Saving and Loading Model Weights
+
+モデルの重みの保存と読み込み
 
 PyTorch models store the learned parameters in an internal state dictionary, called state_dict. These can be persisted via the torch.save method:
 
