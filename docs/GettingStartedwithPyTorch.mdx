@@ -11,9 +11,9 @@ sidebar:
 
 Created On: Feb 09, 2021 | Last Updated: Jan 20, 2026 | Last Verified: Nov 05, 2024
 
-Authors: Suraj Subramanian, Seth Juarez, Cassie Breviu, Dmitry Soshnikov, Ari Bornstein
+Authors:[Suraj Subramanian](https://github.com/subramen), [Seth Juarez](https://github.com/sethjuarez/),[Cassie Breviu](https://github.com/cassiebreviu/), [Dmitry Soshnikov](https://soshnikov.com/), [Ari Bornstein](https://github.com/aribornstein/)
 
-著者：Suraj Subramanian、Seth Juarez、Cassie Breviu、Dmitry Soshnikov、Ari Bornstein
+著者：[Suraj Subramanian](https://github.com/subramen)、[Seth Juarez](https://github.com/sethjuarez/)、[Cassie Breviu](https://github.com/cassiebreviu/)、[Dmitry Soshnikov](https://soshnikov.com/)、[Ari Bornstein](https://github.com/aribornstein/)
 
 Most machine learning workflows involve working with data, creating models, optimizing model parameters, and saving the trained models. This tutorial introduces you to a complete ML workflow implemented in PyTorch, with links to learn more about each of these concepts.
 
@@ -39,7 +39,7 @@ In the cloud: This is the easiest way to get started! Each section has a “Run 
 
 クラウド環境で実行する：最も手軽に始められる方法です！各セクションの冒頭に「Run in Google Colab」というリンクがあり、これをクリックすると、Google Colab上でノートブックが開きます。コードは完全にホストされた環境で実行可能です。
 
-Locally: This option requires you to set up PyTorch and TorchVision first on your local machine (installation instructions). Download the notebook or copy the code into your favorite IDE.
+Locally: This option requires you to set up PyTorch and TorchVision first on your local machine ([installation instructions](https://pytorch.org/get-started/locally/)). Download the notebook or copy the code into your favorite IDE.
 
 ローカル環境で実行する：この方法では、あらかじめローカルマシンにPyTorchとTorchVisionをセットアップしておく必要があります（インストール手順はこちら）。ノートブックをダウンロードするか、コードをコピーして、お使いのIDE（統合開発環境）に貼り付けて実行してください。
 
@@ -47,31 +47,31 @@ Locally: This option requires you to set up PyTorch and TorchVision first on you
 
 このガイドの使い方
 
-If you’re familiar with other deep learning frameworks, check out the 0. Quickstart first to quickly familiarize yourself with PyTorch’s API.
+If you’re familiar with other deep learning frameworks, check out the [0. Quickstart](#0-quickstart) first to quickly familiarize yourself with PyTorch’s API.
 
-他のディープラーニングフレームワークに慣れている方は、まず「0. クイックスタート」を確認し、PyTorchのAPIに素早く慣れておきましょう。
+他のディープラーニングフレームワークに慣れている方は、まず[「0. クイックスタート」](#0-quickstart)を確認し、PyTorchのAPIに素早く慣れておきましょう。
 
-If you’re new to deep learning frameworks, head right into the first section of our step-by-step guide: 1. Tensors.
+If you’re new to deep learning frameworks, head right into the first section of our step-by-step guide: [1. Tensors](#1-tensors).
 
-ディープラーニングフレームワークが初めての方は、ステップバイステップガイドの最初のセクション「1. テンソル」から始めてください。
+ディープラーニングフレームワークが初めての方は、ステップバイステップガイドの最初のセクション[「1. テンソル」](#1-tensors)から始めてください。
 
-0. Quickstart　クイックスタート
+[0. Quickstart　クイックスタート](#0-quickstart)
 
-1. Tensors　テンソル
+[1. Tensors　テンソル](#1-tensors)
 
-2. Datasets and DataLoaders　データセットとデータローダー
+[2. Datasets and DataLoaders　データセットとデータローダー](#2-datasets--dataloaders)
 
-3. Transforms　変換（トランスフォーム）
+[3. Transforms　変換（トランスフォーム）](#3-transforms)
 
-4. Build Model　モデルの構築
+[4. Build Model　モデルの構築](#4-build-the-neural-network)
 
-5. Automatic Differentiation　自動微分
+[5. Automatic Differentiation　自動微分](#5-automatic-differentiation-with-torchautograd)
 
-6. Optimization Loop　最適化ループ
+[6. Optimization Loop　最適化ループ](#6-optimizing-model-parameters)
 
-7. Save, Load and Use Model　モデルの保存・読み込み・利用
+[7. Save, Load and Use Model　モデルの保存・読み込み・利用](#7-save-and-load-the-model)
 
-## Quickstart
+## 0. Quickstart
 
 クイックスタート
 
@@ -436,7 +436,7 @@ Predicted: "Ankle boot", Actual: "Ankle boot"
 
 Read more about Saving & Loading your model.
 
-## Tensors
+## 1. Tensors
 
 テンソル
 
@@ -742,7 +742,7 @@ t: tensor([2., 2., 2., 2., 2.], dtype=torch.float64)
 n: [2. 2. 2. 2. 2.]
 ```
 
-## Datasets & DataLoaders
+## 2. Datasets & DataLoaders
 
 データセットとデータローダー
 
@@ -998,7 +998,7 @@ Label: 2
 
 torch.utils.data API
 
-## Transforms
+## 3. Transforms
 
 変換
 
@@ -1093,7 +1093,7 @@ Getting started with transforms v2
 
 torchvision.transforms.v2 API
 
-## Build the Neural Network
+## 4. Build the Neural Network
 
 ニューラルネットワークを構築する
 
@@ -1358,7 +1358,7 @@ Layer: linear_relu_stack.4.bias | Size: torch.Size([10]) | Values : tensor([0.02
 
 torch.nn API
 
-## Automatic Differentiation with torch.autograd
+## 5. Automatic Differentiation with torch.autograd
 
 torch.autogradによる自動微分
 
@@ -1765,7 +1765,7 @@ Previously we were calling backward() function without parameters. This is essen
 
 Autograd Mechanics
 
-## Optimizing Model Parameters
+## 6. Optimizing Model Parameters
 
 モデルパラメータの最適化
 
@@ -2156,7 +2156,7 @@ torch.optim
 
 Warmstart Training a Model
 
-## Save and Load the Model
+## 7. Save and Load the Model
 
 モデルの保存と読み込み
 
