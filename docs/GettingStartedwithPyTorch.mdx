@@ -13,11 +13,19 @@ Created On: Feb 09, 2021 | Last Updated: Jan 20, 2026 | Last Verified: Nov 05, 2
 
 Authors: Suraj Subramanian, Seth Juarez, Cassie Breviu, Dmitry Soshnikov, Ari Bornstein
 
+著者：Suraj Subramanian、Seth Juarez、Cassie Breviu、Dmitry Soshnikov、Ari Bornstein
+
 Most machine learning workflows involve working with data, creating models, optimizing model parameters, and saving the trained models. This tutorial introduces you to a complete ML workflow implemented in PyTorch, with links to learn more about each of these concepts.
+
+機械学習のワークフローは、一般的に、データの取り扱い、モデルの作成、モデルパラメータの最適化、そして学習済みモデルの保存といった工程で構成されます。本チュートリアルでは、PyTorchを用いて実装された機械学習のワークフロー全体を紹介します。各工程に関連する概念について、より詳しく学べるリンクも併せて掲載しています。
 
 We’ll use the FashionMNIST dataset to train a neural network that predicts if an input image belongs to one of the following classes: T-shirt/top, Trouser, Pullover, Dress, Coat, Sandal, Shirt, Sneaker, Bag, or Ankle boot.
 
+ここでは「FashionMNIST」データセットを使用し、入力された画像が「Tシャツ/トップス」「ズボン」「プルオーバー」「ドレス」「コート」「サンダル」「シャツ」「スニーカー」「バッグ」「アンクルブーツ」のどのクラスに属するかを予測するニューラルネットワークを学習させます。
+
 This tutorial assumes a basic familiarity with Python and Deep Learning concepts.
+
+本チュートリアルは、Pythonおよびディープラーニングの概念に関する基本的な知識があることを前提としています。
 
 ### Running the Tutorial Code
 
@@ -25,9 +33,15 @@ This tutorial assumes a basic familiarity with Python and Deep Learning concepts
 
 You can run this tutorial in a couple of ways:
 
+このチュートリアルは、いくつかの方法で実行できます。
+
 In the cloud: This is the easiest way to get started! Each section has a “Run in Google Colab” link at the top, which opens an integrated notebook in Google Colab with the code in a fully-hosted environment.
 
+クラウド環境で実行する：最も手軽に始められる方法です！各セクションの冒頭に「Run in Google Colab」というリンクがあり、これをクリックすると、Google Colab上でノートブックが開きます。コードは完全にホストされた環境で実行可能です。
+
 Locally: This option requires you to set up PyTorch and TorchVision first on your local machine (installation instructions). Download the notebook or copy the code into your favorite IDE.
+
+ローカル環境で実行する：この方法では、あらかじめローカルマシンにPyTorchとTorchVisionをセットアップしておく必要があります（インストール手順はこちら）。ノートブックをダウンロードするか、コードをコピーして、お使いのIDE（統合開発環境）に貼り付けて実行してください。
 
 ### How to Use this Guide
 
@@ -35,16 +49,27 @@ Locally: This option requires you to set up PyTorch and TorchVision first on you
 
 If you’re familiar with other deep learning frameworks, check out the 0. Quickstart first to quickly familiarize yourself with PyTorch’s API.
 
+他のディープラーニングフレームワークに慣れている方は、まず「0. クイックスタート」を確認し、PyTorchのAPIに素早く慣れておきましょう。
+
 If you’re new to deep learning frameworks, head right into the first section of our step-by-step guide: 1. Tensors.
 
-0. Quickstart
-1. Tensors
-2. Datasets and DataLoaders
-3. Transforms
-4. Build Model
-5. Automatic Differentiation
-6. Optimization Loop
-7. Save, Load and Use Model
+ディープラーニングフレームワークが初めての方は、ステップバイステップガイドの最初のセクション「1. テンソル」から始めてください。
+
+0. Quickstart　クイックスタート
+
+1. Tensors　テンソル
+
+2. Datasets and DataLoaders　データセットとデータローダー
+
+3. Transforms　変換（トランスフォーム）
+
+4. Build Model　モデルの構築
+
+5. Automatic Differentiation　自動微分
+
+6. Optimization Loop　最適化ループ
+
+7. Save, Load and Use Model　モデルの保存・読み込み・利用
 
 ## Quickstart
 
