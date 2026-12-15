@@ -35,13 +35,13 @@ You can run this tutorial in a couple of ways:
 
 このチュートリアルは、いくつかの方法で実行できます。
 
-In the cloud: This is the easiest way to get started! Each section has a “Run in Google Colab” link at the top, which opens an integrated notebook in Google Colab with the code in a fully-hosted environment.
+**In the cloud**: This is the easiest way to get started! Each section has a “Run in Google Colab” link at the top, which opens an integrated notebook in Google Colab with the code in a fully-hosted environment.
 
-クラウド環境で実行する：最も手軽に始められる方法です！各セクションの冒頭に「Run in Google Colab」というリンクがあり、これをクリックすると、Google Colab上でノートブックが開きます。コードは完全にホストされた環境で実行可能です。
+**クラウド環境で実行する**：最も手軽に始められる方法です！各セクションの冒頭に「Run in Google Colab」というリンクがあり、これをクリックすると、Google Colab上でノートブックが開きます。コードは完全にホストされた環境で実行可能です。
 
-Locally: This option requires you to set up PyTorch and TorchVision first on your local machine ([installation instructions](https://pytorch.org/get-started/locally/)). Download the notebook or copy the code into your favorite IDE.
+**Locally**: This option requires you to set up PyTorch and TorchVision first on your local machine ([installation instructions](https://pytorch.org/get-started/locally/)). Download the notebook or copy the code into your favorite IDE.
 
-ローカル環境で実行する：この方法では、あらかじめローカルマシンにPyTorchとTorchVisionをセットアップしておく必要があります（インストール手順はこちら）。ノートブックをダウンロードするか、コードをコピーして、お使いのIDE（統合開発環境）に貼り付けて実行してください。
+**ローカル環境で実行する**：この方法では、あらかじめローカルマシンにPyTorchとTorchVisionをセットアップしておく必要があります（インストール手順はこちら）。ノートブックをダウンロードするか、コードをコピーして、お使いのIDE（統合開発環境）に貼り付けて実行してください。
 
 ### How to Use this Guide
 
@@ -79,12 +79,15 @@ Created On: Feb 09, 2021 | Last Updated: May 06, 2026 | Last Verified: Not Verif
 
 This section runs through the API for common tasks in machine learning. Refer to the links in each section to dive deeper.
 
+本セクションでは、機械学習における一般的なタスクのためのAPIについて解説します。詳細については、各セクション内のリンクを参照してください。
+
 ### Working with data
 
 データを扱う
 
-PyTorch has two primitives to work with data: torch.utils.data.DataLoader and torch.utils.data.Dataset. Dataset stores the samples and their corresponding labels, and DataLoader wraps an iterable around the Dataset.
+PyTorch has two [primitives to work with data](https://docs.pytorch.org/docs/2.15/data.html): torch.utils.data.DataLoader and torch.utils.data.Dataset. Dataset stores the samples and their corresponding labels, and DataLoader wraps an iterable around the Dataset.
 
+PyTorchには、[データを扱うための](https://docs.pytorch.org/docs/2.15/data.html)2つの[基本要素](https://docs.pytorch.org/docs/2.15/data.html)として、`torch.utils.data.Dataset` と `torch.utils.data.DataLoader` があります。`Dataset` はサンプルとそれに対応するラベルを保持し、`DataLoader` は `Dataset` をイテラブル（反復可能オブジェクト）でラップします。
 
 ```python
 import torch
@@ -94,9 +97,13 @@ from torchvision import datasets
 from torchvision.transforms import v2
 ```
 
-PyTorch offers domain-specific libraries such as TorchText, TorchVision, and TorchAudio, all of which include datasets. For this tutorial, we will be using a TorchVision dataset.
+PyTorch offers domain-specific libraries such as [TorchText](https://docs.pytorch.org/text/stable/index.html), [TorchVision](https://docs.pytorch.org/vision/stable/index.html), and [TorchAudio](https://docs.pytorch.org/audio/stable/index.html), all of which include datasets. For this tutorial, we will be using a TorchVision dataset.
 
-The torchvision.datasets module contains Dataset objects for many real-world vision data like CIFAR, COCO (full list here). In this tutorial, we use the FashionMNIST dataset. Every TorchVision Dataset includes two arguments: transform and target_transform to modify the samples and labels respectively.
+PyTorchには、[TorchText](https://docs.pytorch.org/text/stable/index.html)、[TorchVision](https://docs.pytorch.org/vision/stable/index.html)、[TorchAudio](https://docs.pytorch.org/audio/stable/index.html)といったドメイン特化型のライブラリが用意されており、それぞれデータセットが含まれています。本チュートリアルでは、TorchVisionのデータセットを使用します。
+
+The torchvision.datasets module contains Dataset objects for many real-world vision data like CIFAR, COCO ([full list here](https://docs.pytorch.org/vision/stable/datasets.html)). In this tutorial, we use the FashionMNIST dataset. Every TorchVision Dataset includes two arguments: transform and target_transform to modify the samples and labels respectively.
+
+torchvision.datasetsモジュールには、CIFARやCOCOをはじめとする、実際のコンピュータビジョン分野で用いられる多様なデータセット（Datasetオブジェクト）が収録されています（[全リストはこちら](https://docs.pytorch.org/vision/stable/datasets.html)）。本チュートリアルでは、FashionMNISTデータセットを使用します。すべてのTorchVisionデータセットには、サンプルとラベルをそれぞれ加工するための引数として、`transform`と`target_transform`が用意されています。
 
 ```python
 # Download training data from open datasets.
@@ -149,6 +156,8 @@ Out:
 
 We pass the Dataset as an argument to DataLoader. This wraps an iterable over our dataset, and supports automatic batching, sampling, shuffling and multiprocess data loading. Here we define a batch size of 64, i.e. each element in the dataloader iterable will return a batch of 64 features and labels.
 
+Datasetを引数としてDataLoaderに渡します。DataLoaderはデータセットに対するイテラブルをラップするものであり、バッチ化、サンプリング、シャッフル、そしてマルチプロセスによるデータ読み込みを自動的にサポートします。ここではバッチサイズを64に設定しています。つまり、DataLoaderのイテラブルから得られる各要素は、64個のデータ（特徴量とラベル）を含むバッチとなります。
+
 ```python
 batch_size = 64
 
@@ -169,13 +178,17 @@ Shape of X [N, C, H, W]: torch.Size([64, 1, 28, 28])
 Shape of y: torch.Size([64]) torch.int64
 ```
 
-Read more about loading data in PyTorch.
+Read more about [loading data in PyTorch](#2-datasets--dataloaders).
+
+[PyTorchでのデータ読み込み](#2-datasets--dataloaders)について、さらに詳しくは[こちら](#2-datasets--dataloaders)をご覧ください。
 
 ### Creating Models
 
 モデルの作成
 
-To define a neural network in PyTorch, we create a class that inherits from nn.Module. We define the layers of the network in the __init__ function and specify how data will pass through the network in the forward function. To accelerate operations in the neural network, we move it to the accelerator such as CUDA, MPS, MTIA, or XPU. If the current accelerator is available, we will use it. Otherwise, we use the CPU.
+To define a neural network in PyTorch, we create a class that inherits from [nn.Module](https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html). We define the layers of the network in the __init__ function and specify how data will pass through the network in the forward function. To accelerate operations in the neural network, we move it to the [accelerator](https://docs.pytorch.org/docs/2.15/torch.html#accelerators) such as CUDA, MPS, MTIA, or XPU. If the current accelerator is available, we will use it. Otherwise, we use the CPU.
+
+PyTorchでニューラルネットワークを定義するには、[`nn.Module`](https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html)を継承するクラスを作成します。ネットワークの各層は`__init__`関数内で定義し、データがネットワーク内をどのように伝播するかは`forward`関数で指定します。ニューラルネットワークの演算を高速化するため、CUDA、MPS、MTIA、XPUといった[アクセラレータ](https://docs.pytorch.org/docs/2.15/torch.html#accelerators)にモデルを配置します。利用可能なアクセラレータがあればそれを使用し、そうでなければCPUを使用します。
 
 ```python
 device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
@@ -219,7 +232,9 @@ NeuralNetwork(
 )
 ```
 
-Read more about building neural networks in PyTorch.
+Read more about [building neural networks in PyTorch](#4-build-the-neural-network).
+
+PyTorchでのニューラルネットワーク構築について、さらに詳しく学びましょう。
 
 ### Optimizing the Model Parameters
 
