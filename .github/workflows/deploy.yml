@@ -31,10 +31,10 @@ jobs:
       # 💡 開発環境と本番環境のバージョンを完全に一致させるため、npm install ではなく npm ci を推奨します。
       - run: npm ci
       
-      - run: npx blume build
-      
       # 💡 Pages用の基本設定（パスの自動解決など）を行う公式アクションを挟むとより確実です。
       - uses: actions/configure-pages@v5
+      
+      - run: npx blume build
       
       - uses: actions/upload-pages-artifact@v3
         with:
