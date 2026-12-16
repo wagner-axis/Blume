@@ -10,11 +10,11 @@ export default defineConfig({
 
   deployment: {
     // ⭕️ GitHub Pages（本番）の時は "/Blume"、ローカルの時は空文字または未指定（ルート）にします
-    base: isProd ? "/Blume" : "", 
+    base: isProd ? "/Blume" : "",
 
     // ⭕️ GitHub Pages（本番）の時は完全なURL、ローカルの時はローカルサーバーのURLにします
     site: isProd 
-      ? "https://wagner-axis.github.io/Blume" 
+      ? "https://wagner-axis.github.io" 
       : "http://localhost:4321",
   },
 });
