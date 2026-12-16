@@ -234,7 +234,7 @@ NeuralNetwork(
 
 Read more about [building neural networks in PyTorch](#4-build-the-neural-network).
 
-PyTorchでのニューラルネットワーク構築について、さらに詳しく学びましょう。
+[PyTorchでのニューラルネットワーク構築](#4-build-the-neural-network)について、さらに詳しく学びましょう。
 
 ### Optimizing the Model Parameters
 
@@ -248,6 +248,8 @@ optimizer = torch.optim.SGD(model.parameters(), lr=1e-3)
 ```
 
 In a single training loop, the model makes predictions on the training dataset (fed to it in batches), and backpropagates the prediction error to adjust the model’s parameters.
+
+1回の学習ループにおいて、モデルは（バッチ単位で供給される）訓練データセットに対して予測を行い、その予測誤差を逆伝播させることで、モデルのパラメータを調整する。
 
 ```python
 def train(dataloader, model, loss_fn, optimizer):
@@ -272,6 +274,8 @@ def train(dataloader, model, loss_fn, optimizer):
 
 We also check the model’s performance against the test dataset to ensure it is learning.
 
+また、モデルが学習できていることを確認するため、テストデータセットを用いてその性能を検証します。
+
 ```python
 
 def test(dataloader, model, loss_fn):
@@ -291,6 +295,8 @@ def test(dataloader, model, loss_fn):
 ```
 
 The training process is conducted over several iterations (epochs). During each epoch, the model learns parameters to make better predictions. We print the model’s accuracy and loss at each epoch; we’d like to see the accuracy increase and the loss decrease with every epoch.
+
+学習プロセスは、複数回の反復（エポック）にわたって行われます。各エポックにおいて、モデルはより精度の高い予測を行えるよう、パラメータを学習します。各エポック終了時にモデルの精度と損失を出力しますが、エポックを重ねるごとに精度が向上し、損失が減少していくことが望ましい状態です。
 
 ```python
 epochs = 5
@@ -382,13 +388,17 @@ Test Error:
 Done!
 ```
 
-Read more about Training your model.
+Read more about [Training your model](#6-optimizing-model-parameters).
+
+[モデルのトレーニング](#6-optimizing-model-parameters)について、さらに詳しくは[こちら](#6-optimizing-model-parameters)をご覧ください。
 
 ### Saving Models
 
 モデルの保存
 
 A common way to save a model is to serialize the internal state dictionary (containing the model parameters).
+
+モデルを保存する一般的な方法として、内部状態辞書（モデルのパラメータを含む）をシリアライズするというものがある。
 
 ```python
 torch.save(model.state_dict(), "model.pth")
@@ -407,6 +417,8 @@ Saved PyTorch Model State to model.pth
 
 The process for loading a model includes re-creating the model structure and loading the state dictionary into it.
 
+モデルを読み込むプロセスには、モデル構造を再作成し、そこにステートディクショナリを読み込むことが含まれます。
+
 ```python
 model = NeuralNetwork().to(device)
 model.load_state_dict(torch.load("model.pth", weights_only=True))
@@ -419,6 +431,8 @@ Out:
 ```
 
 This model can now be used to make predictions.
+
+このモデルを用いて、予測を行うことができるようになりました。
 
 ```python
 classes = [
@@ -449,7 +463,9 @@ Out:
 Predicted: "Ankle boot", Actual: "Ankle boot"
 ```
 
-Read more about Saving & Loading your model.
+Read more about [Saving & Loading your model](#7-save-and-load-the-model).
+
+[モデルの保存と読み込み](#7-save-and-load-the-model)について、さらに詳しくは[こちら](#7-save-and-load-the-model)をご覧ください。
 
 ## 1. Tensors
 
