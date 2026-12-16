@@ -590,6 +590,8 @@ Zeros Tensor:
 
 Tensor attributes describe their shape, datatype, and the device on which they are stored.
 
+テンソルの属性は、その形状、データ型、およびそれが格納されているデバイスを表します。
+
 ```python
 tensor = torch.rand(3,4)
 
@@ -611,11 +613,17 @@ Device tensor is stored on: cpu
 
 テンソルに対する演算
 
-Over 1200 tensor operations, including arithmetic, linear algebra, matrix manipulation (transposing, indexing, slicing), sampling and more are comprehensively described here.
+Over 1200 tensor operations, including arithmetic, linear algebra, matrix manipulation (transposing, indexing, slicing), sampling and more are comprehensively described [here](https://docs.pytorch.org/docs/2.15/torch.html).
 
-Each of these operations can be run on the CPU and Accelerator such as CUDA, MPS, MTIA, or XPU. If you’re using Colab, allocate an accelerator by going to Runtime > Change runtime type > GPU.
+算術演算、線形代数、行列操作（転置、インデックス指定、スライスなど）、サンプリングといった、1200種類以上のテンソル演算について網羅的に[解説](https://docs.pytorch.org/docs/2.15/torch.html)しています。
+
+Each of these operations can be run on the CPU and [Accelerator](https://docs.pytorch.org/docs/2.15/torch.html#accelerators) such as CUDA, MPS, MTIA, or XPU. If you’re using Colab, allocate an accelerator by going to Runtime > Change runtime type > GPU.
+
+これらの演算は、CPUのほか、CUDA、MPS、MTIA、XPUといった[アクセラレータ](https://docs.pytorch.org/docs/2.15/torch.html#accelerators)上で実行可能です。Google Colabを使用している場合は、「ランタイム」>「ランタイムのタイプを変更」>「GPU」の順に選択し、アクセラレータを割り当ててください。
 
 By default, tensors are created on the CPU. We need to explicitly move tensors to the accelerator using .to method (after checking for accelerator availability). Keep in mind that copying large tensors across devices can be expensive in terms of time and memory!
+
+テンソルはデフォルトではCPU上に作成されます。アクセラレータが利用可能かどうかを確認した上で、`.to`メソッドを使用して、テンソルを明示的にアクセラレータへ移動させる必要があります。なお、デバイス間で大きなテンソルをコピーすると、時間やメモリの面で大きなコストがかかる可能性がある点に注意してください。
 
 ```python
 # We move our tensor to the current accelerator if available
