@@ -492,27 +492,42 @@ import numpy as np
 
 Tensors can be initialized in various ways. Take a look at the following examples:
 
-Directly from data
+テンソルはさまざまな方法で初期化できます。以下の例を見てみましょう。
+
+**Directly from data**
+
+**データから直接作成する**
 
 Tensors can be created directly from data. The data type is automatically inferred.
+
+テンソルはデータから直接作成することが可能です。データ型は自動的に推論されます。
 
 ```python
 data = [[1, 2],[3, 4]]
 x_data = torch.tensor(data)
 ```
 
-From a NumPy array
+**From a NumPy array**
 
-Tensors can be created from NumPy arrays (and vice versa - see Bridge with NumPy).
+**NumPy配列から**
+
+Tensors can be created from NumPy arrays (and vice versa - see [Bridge with NumPy](https://docs.pytorch.org/tutorials/beginner/blitz/tensor_tutorial.html#bridge-to-np-label)).
+
+NumPy配列からテンソルを作成することもできます（その逆も可能です。「[NumPyとの連携](https://docs.pytorch.org/tutorials/beginner/blitz/tensor_tutorial.html#bridge-to-np-label)」を参照してください）。
 
 ```python
 np_array = np.array(data)
 x_np = torch.from_numpy(np_array)
 ```
 
-From another tensor:
+**From another tensor:**
+
+**別のテンソルから：**
 
 The new tensor retains the properties (shape, datatype) of the argument tensor, unless explicitly overridden.
+
+新しく作成されるテンソルは、明示的に指定し直さない限り、引数として渡されたテンソルのプロパティ（形状、データ型）を引き継ぎます。
+
 
 ```python
 x_ones = torch.ones_like(x_data) # retains the properties of x_data
@@ -534,9 +549,13 @@ Random Tensor:
         [0.9877, 0.0178]])
 ```
 
-With random or constant values:
+**With random or constant values:**
+
+**ランダムな値または定数値を用いる場合：**
 
 shape is a tuple of tensor dimensions. In the functions below, it determines the dimensionality of the output tensor.
+
+shapeは、テンソルの次元を表すタプルです。以下の関数において、これは出力テンソルの次元を決定します。
 
 ```python
 shape = (2,3)
