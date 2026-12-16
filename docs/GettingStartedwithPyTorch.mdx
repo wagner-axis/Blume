@@ -605,9 +605,8 @@ Out:
 ```python
 Shape of tensor: torch.Size([3, 4])
 Datatype of tensor: torch.float32
-```
-
 Device tensor is stored on: cpu
+```
 
 ### Operations on Tensors
 
@@ -633,7 +632,11 @@ if torch.accelerator.is_available():
 
 Try out some of the operations from the list. If you’re familiar with the NumPy API, you’ll find the Tensor API a breeze to use.
 
-Standard numpy-like indexing and slicing:
+リストにある操作をいくつか試してみてください。NumPyのAPIに慣れている方なら、Tensor APIも非常に簡単に使えるはずです。
+
+**Standard numpy-like indexing and slicing:**
+
+**NumPyと同様の標準的なインデックス指定やスライス：**
 
 ```python
 tensor = torch.ones(4, 4)
@@ -656,7 +659,9 @@ tensor([[1., 0., 1., 1.],
         [1., 0., 1., 1.]])
 ```
 
-Joining tensors You can use torch.cat to concatenate a sequence of tensors along a given dimension. See also torch.stack, another tensor joining operator that is subtly different from torch.cat.
+**Joining tensors** You can use torch.cat to concatenate a sequence of tensors along a given dimension. See also [torch.stack](https://docs.pytorch.org/docs/2.15/generated/torch.stack.html), another tensor joining operator that is subtly different from torch.cat.
+
+**テンソルの結合：** `torch.cat` を使用すると、指定した次元に沿ってテンソルのシーケンスを連結できます。また、テンソルを結合する別の演算子として [`torch.stack`](https://docs.pytorch.org/docs/2.15/generated/torch.stack.html) もあります。これは `torch.cat` とは微妙に異なるものです。
 
 ```python
 t1 = torch.cat([tensor, tensor, tensor], dim=1)
@@ -672,7 +677,9 @@ tensor([[1., 0., 1., 1., 1., 0., 1., 1., 1., 0., 1., 1.],
         [1., 0., 1., 1., 1., 0., 1., 1., 1., 0., 1., 1.]])
 ```
 
-Arithmetic operations
+**Arithmetic operations**
+
+**算術演算**
 
 ```python
 # This computes the matrix multiplication between two tensors. y1, y2, y3 will have the same value
@@ -701,7 +708,9 @@ tensor([[1., 0., 1., 1.],
         [1., 0., 1., 1.]])
 ```
 
-Single-element tensors If you have a one-element tensor, for example by aggregating all values of a tensor into one value, you can convert it to a Python numerical value using item():
+**Single-element tensors** If you have a one-element tensor, for example by aggregating all values of a tensor into one value, you can convert it to a Python numerical value using item():
+
+**単一要素のテンソル：** 例えば、テンソルのすべての値を1つの値に集約するなどして、要素が1つだけのテンソルが得られた場合、`item()` を使用することで、それをPythonの数値に変換できます。
 
 ```python
 agg = tensor.sum()
@@ -715,7 +724,9 @@ Out:
 12.0 <class 'float'>
 ```
 
-In-place operations Operations that store the result into the operand are called in-place. They are denoted by a _ suffix. For example: x.copy_(y), x.t_(), will change x.
+**In-place operations** Operations that store the result into the operand are called in-place. They are denoted by a _ suffix. For example: x.copy_(y), x.t_(), will change x.
+
+**インプレース操作**（in-place operations）とは、演算結果をオペランド（被演算子）自体に格納する操作のことです。これらは末尾に「_」を付加することで表されます。例えば、`x.copy_(y)` や `x.t_()` といった操作は、`x` の内容を変化させます。
 
 ```python
 print(f"{tensor} \n")
@@ -737,9 +748,10 @@ tensor([[6., 5., 6., 6.],
         [6., 5., 6., 6.]])
 ```
 
-Note
-
-In-place operations save some memory, but can be problematic when computing derivatives because of an immediate loss of history. Hence, their use is discouraged.
+|Note|
+|-|
+|In-place operations save some memory, but can be problematic when computing derivatives because of an immediate loss of history. Hence, their use is discouraged.|
+|インプレース操作はメモリを節約できる一方で、履歴が即座に失われてしまうため、微分を計算する際には問題が生じる可能性があります。そのため、こうした操作の使用は推奨されません。|
 
 ### Bridge with NumPy
 
