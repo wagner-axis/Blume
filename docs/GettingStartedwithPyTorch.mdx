@@ -475,7 +475,11 @@ Created On: Feb 10, 2021 | Last Updated: Apr 30, 2026 | Last Verified: Nov 05, 2
 
 Tensors are a specialized data structure that are very similar to arrays and matrices. In PyTorch, we use tensors to encode the inputs and outputs of a model, as well as the model’s parameters.
 
-Tensors are similar to NumPy’s ndarrays, except that tensors can run on GPUs or other hardware accelerators. In fact, tensors and NumPy arrays can often share the same underlying memory, eliminating the need to copy data (see Bridge with NumPy). Tensors are also optimized for automatic differentiation (we’ll see more about that later in the Autograd section). If you’re familiar with ndarrays, you’ll be right at home with the Tensor API. If not, follow along!
+テンソルは、配列や行列と非常によく似た特殊なデータ構造です。PyTorchでは、モデルの入出力やモデルのパラメータを表現するためにテンソルを使用します。
+
+Tensors are similar to [NumPy’s](https://numpy.org/) ndarrays, except that tensors can run on GPUs or other hardware accelerators. In fact, tensors and NumPy arrays can often share the same underlying memory, eliminating the need to copy data (see [Bridge with NumPy](https://docs.pytorch.org/tutorials/beginner/blitz/tensor_tutorial.html#bridge-to-np-label)). Tensors are also optimized for automatic differentiation (we’ll see more about that later in the [Autograd](#5-automatic-differentiation-with-torchautograd) section). If you’re familiar with ndarrays, you’ll be right at home with the Tensor API. If not, follow along!
+
+テンソルは[NumPy](https://numpy.org/)のndarrayと似ていますが、GPUやその他のハードウェアアクセラレータ上で実行できるという点が異なります。実際、テンソルとNumPyの配列はメモリ領域を共有できることが多く、その場合はデータをコピーする必要がありません（「[NumPyとの連携](https://docs.pytorch.org/tutorials/beginner/blitz/tensor_tutorial.html#bridge-to-np-label)」の項を参照）。また、テンソルは自動微分（これについては後述の「[Autograd](#5-automatic-differentiation-with-torchautograd)」のセクションで詳しく説明します）に最適化されています。すでにndarrayに慣れている方であれば、PyTorchのテンソルAPIも違和感なく使えるはずです。もし馴染みがない場合でも、このまま読み進めていけば大丈夫です！
 
 ```python
 import torch
