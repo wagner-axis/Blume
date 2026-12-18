@@ -2161,11 +2161,15 @@ Done!
 
 参考文献
 
-Loss Functions
+* [Loss Functions](https://docs.pytorch.org/docs/2.16/nn.html#loss-functions)
 
-torch.optim
+[損失関数](https://docs.pytorch.org/docs/2.16/nn.html#loss-functions)
 
-Warmstart Training a Model
+* [torch.optim](https://docs.pytorch.org/docs/2.16/optim.html)
+
+* [Warmstart Training a Model](https://docs.pytorch.org/tutorials/recipes/recipes/warmstarting_model_using_parameters_from_a_different_model.html)
+
+[モデルのウォームスタート学習](https://docs.pytorch.org/tutorials/recipes/recipes/warmstarting_model_using_parameters_from_a_different_model.html)
 
 ## 7. Save and Load the Model
 
@@ -2174,6 +2178,8 @@ Warmstart Training a Model
 Created On: Feb 09, 2021 | Last Updated: Sep 25, 2025 | Last Verified: Nov 05, 2024
 
 In this section we will look at how to persist model state with saving, loading and running model predictions.
+
+本節では、モデルの状態を永続化する方法（保存および読み込み）と、モデルによる予測の実行について見ていきます。
 
 ```python
 import torch
@@ -2185,6 +2191,8 @@ import torchvision.models as models
 モデルの重みの保存と読み込み
 
 PyTorch models store the learned parameters in an internal state dictionary, called state_dict. These can be persisted via the torch.save method:
+
+PyTorchモデルは、学習済みのパラメータを「state_dict」と呼ばれる内部状態辞書に格納します。これらは、torch.saveメソッドを使用して永続化（保存）することができます。
 
 ```python
 model = models.vgg16(weights='IMAGENET1K_V1')
@@ -2213,7 +2221,11 @@ Downloading: "https://download.pytorch.org/models/vgg16-397923af.pth" to /var/li
 
 To load model weights, you need to create an instance of the same model first, and then load the parameters using load_state_dict() method.
 
+モデルの重みを読み込むには、まず同じモデルのインスタンスを作成し、その後 `load_state_dict()` メソッドを使用してパラメータを読み込む必要があります。
+
 In the code below, we set weights_only=True to limit the functions executed during unpickling to only those necessary for loading weights. Using weights_only=True is considered a best practice when loading weights.
+
+以下のコードでは、`weights_only=True` を指定することで、アンピクル（復元）時に実行される関数を、重みの読み込みに必要なものだけに限定しています。重みを読み込む際には、`weights_only=True` を使用することがベストプラクティスとされています。
 
 ```python
 model = models.vgg16() # we do not specify ``weights``, i.e. create untrained model
@@ -2271,9 +2283,10 @@ VGG(
 )
 ```
 
-Note
-
-be sure to call model.eval() method before inferencing to set the dropout and batch normalization layers to evaluation mode. Failing to do this will yield inconsistent inference results.
+|Note|
+|-|
+|be sure to call model.eval() method before inferencing to set the dropout and batch normalization layers to evaluation mode. Failing to do this will yield inconsistent inference results.|
+|推論を行う前に必ず `model.eval()` メソッドを呼び出し、ドロップアウト層およびバッチ正規化層を評価モードに設定してください。これを行わないと、推論結果に一貫性がなくなる可能性があります。|
 
 ### Saving and Loading Models with Shapes
 
@@ -2281,27 +2294,37 @@ be sure to call model.eval() method before inferencing to set the dropout and ba
 
 When loading model weights, we needed to instantiate the model class first, because the class defines the structure of a network. We might want to save the structure of this class together with the model, in which case we can pass model (and not model.state_dict()) to the saving function:
 
+モデルの重みを読み込む際には、あらかじめモデルクラスをインスタンス化しておく必要があります。これは、そのクラスがネットワークの構造を定義しているためです。場合によっては、モデルの構造もモデル本体と一緒に保存しておきたいことがあるかもしれません。そのようなときは、保存用関数に（`model.state_dict()` ではなく）`model` そのものを渡すことができます。
+
 ```python
 torch.save(model, 'model.pth')
 ```
 
 We can then load the model as demonstrated below.
 
-As described in Saving and loading torch.nn.Modules, saving state_dict is considered the best practice. However, below we use weights_only=False because this involves loading the model, which is a legacy use case for torch.save.
+続いて、以下に示すようにモデルを読み込むことができます。
+
+As described in [Saving and loading torch.nn.Modules](https://docs.pytorch.org/docs/main/notes/serialization.html#saving-and-loading-torch-nn-modules), saving state_dict is considered the best practice. However, below we use weights_only=False because this involves loading the model, which is a legacy use case for torch.save.
+
+[「torch.nn.Modulesの保存と読み込み」](https://docs.pytorch.org/docs/main/notes/serialization.html#saving-and-loading-torch-nn-modules)で説明されている通り、`state_dict`を保存するのがベストプラクティスとされています。ただし、ここではモデル全体を読み込むという`torch.save`の従来的な利用ケースに該当するため、`weights_only=False`を指定しています。
 
 ```python
 model = torch.load('model.pth', weights_only=False)
 ```
 
-Note
-
-This approach uses Python pickle module when serializing the model, thus it relies on the actual class definition to be available when loading the model.
+|Note|
+|-|
+|This approach uses Python pickle module when serializing the model, thus it relies on the actual class definition to be available when loading the model.|
+|この手法では、モデルのシリアライズにPythonのpickleモジュールを使用します。そのため、モデルを読み込む際には、実際のクラス定義が利用可能な状態である必要があります。|
 
 ### Related Tutorials
 
 関連チュートリアル
 
-Saving and Loading a General Checkpoint in PyTorch
+* [Saving and Loading a General Checkpoint in PyTorch](https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html)
 
-Tips for loading an nn.Module from a checkpoint
+[PyTorchにおける汎用的なチェックポイントの保存と読み込み](https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html)
 
+* [Tips for loading an nn.Module from a checkpoint](https://docs.pytorch.org/tutorials/recipes/recipes/module_load_state_dict_tips.html)
+
+[チェックポイントから `nn.Module` を読み込む際のヒント](https://docs.pytorch.org/tutorials/recipes/recipes/module_load_state_dict_tips.html)
