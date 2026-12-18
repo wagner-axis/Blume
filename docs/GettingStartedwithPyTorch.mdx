@@ -1711,199 +1711,19 @@ The backward pass kicks off when .backward() is called on the DAG root. autograd
 
 補足資料：テンソル勾配とヤコビアン積
 
-In many cases, we have a scalar loss function, and we need to compute the gradient with respect to some parameters. However, there are cases when the output function is an arbitrary tensor. In this case, PyTorch allows you to compute so-called Jacobian product, and not the actual gradient.
+In many cases, we have a scalar loss function, and we need to compute the gradient with respect to some parameters. However, there are cases when the output function is an arbitrary tensor. In this case, PyTorch allows you to compute so-called **Jacobian product**, and not the actual gradient.
 
-For a vector function 
-y
-⃗
-=
-f
-(
-x
-⃗
-)
-y
-​
- =f( 
-x
- )
-, where 
-x
-⃗
-=
-⟨
-x
-1
-,
-…
-,
-x
-n
-⟩
-x
- =⟨x 
-1
-​
- ,…,x 
-n
-​
- ⟩
- and 
-y
-⃗
-=
-⟨
-y
-1
-,
-…
-,
-y
-m
-⟩
-y
-​
- =⟨y 
-1
-​
- ,…,y 
-m
-​
- ⟩
-, a gradient of 
-y
-⃗
-y
-​
- 
- with respect to 
-x
-⃗
-x
- 
- is given by Jacobian matrix:
+多くの場合、損失関数はスカラーであり、特定のパラメータに対する勾配を計算する必要があります。しかし、出力が任意のテンソルとなる場合もあります。このようなケースにおいて、PyTorchでは、純粋な勾配そのものではなく、 **「ヤコビアン積（Jacobian product）」** と呼ばれるものを計算することが可能です。
 
-J
-=
-(
-∂
-y
-1
-∂
-x
-1
-⋯
-∂
-y
-1
-∂
-x
-n
-⋮
-⋱
-⋮
-∂
-y
-m
-∂
-x
-1
-⋯
-∂
-y
-m
-∂
-x
-n
-)
-J= 
-​
-  
-∂x 
-1
-​
- 
-∂y 
-1
-​
- 
-​
- 
-⋮
-∂x 
-1
-​
- 
-∂y 
-m
-​
- 
-​
- 
-​
-  
-⋯
-⋱
-⋯
-​
-  
-∂x 
-n
-​
- 
-∂y 
-1
-​
- 
-​
- 
-⋮
-∂x 
-n
-​
- 
-∂y 
-m
-​
- 
-​
- 
-​
-  
-​
- 
-Instead of computing the Jacobian matrix itself, PyTorch allows you to compute Jacobian Product 
-v
-T
-⋅
-J
-v 
-T
- ⋅J
- for a given input vector 
-v
-=
-(
-v
-1
-…
-v
-m
-)
-v=(v 
-1
-​
- …v 
-m
-​
- )
-. This is achieved by calling backward with 
-v
-v
- as an argument. The size of 
-v
-v
- should be the same as the size of the original tensor, with respect to which we want to compute the product:
+For a vector function $$\vec{y} = f(\vec{x})$$, where $$\vec{x} = \langle x_1, \dots, x_n \rangle$$ and $$\vec{y} = \langle y_1, \dots, y_m \rangle$$, a gradient of $$\vec{y}$$ with respect to $$\vec{x}$$ is given by **Jacobian matrix**:
+
+ベクトル関数$$\vec{y} = f(\vec{x})$$（ここで$$\vec{x} = \langle x_1, \dots, x_n \rangle$$、$$\vec{y} = \langle y_1, \dots, y_m \rangle$$）において、$$\vec{x}$$に対する$$\vec{y}$$の勾配は、 **ヤコビ行列（Jacobian matrix）** によって与えられます。
+
+$$J = \begin{pmatrix} \frac{\partial y_1}{\partial x_1} & \cdots & \frac{\partial y_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial y_m}{\partial x_1} & \cdots & \frac{\partial y_m}{\partial x_n} \end{pmatrix}$$
+
+Instead of computing the Jacobian matrix itself, PyTorch allows you to compute **Jacobian Product** $$v^T \cdot J$$ for a given input vector $$v = (v_1, \dots, v_m)$$. This is achieved by calling backward with $$v$$ as an argument. The size of $$v$$ should be the same as the size of the original tensor, with respect to which we want to compute the product:
+
+PyTorchでは、ヤコビ行列そのものを計算する代わりに、与えられた入力ベクトル$$v = (v_1, \dots, v_m)$$に対する **ヤコビ積** $$v^T \cdot J$$を計算することができます。これは、`backward` メソッドを呼び出す際に引数として $$v$$ を渡すことで実現されます。このとき$$v$$のサイズは、積を計算したい対象となる元のテンソルのサイズと一致している必要があります。
 
 ```python
 inp = torch.eye(4, 5, requires_grad=True)
@@ -1939,17 +1759,22 @@ tensor([[4., 2., 2., 2., 2.],
         [2., 2., 2., 4., 2.]])
 ```
 
-Notice that when we call backward for the second time with the same argument, the value of the gradient is different. This happens because when doing backward propagation, PyTorch accumulates the gradients, i.e. the value of computed gradients is added to the grad property of all leaf nodes of computational graph. If you want to compute the proper gradients, you need to zero out the grad property before. In real-life training an optimizer helps us to do this.
+Notice that when we call backward for the second time with the same argument, the value of the gradient is different. This happens because when doing backward propagation, PyTorch **accumulates the gradients**, i.e. the value of computed gradients is added to the grad property of all leaf nodes of computational graph. If you want to compute the proper gradients, you need to zero out the grad property before. In real-life training an optimizer helps us to do this.
 
-Note
+同じ引数で `backward` を2回呼び出すと、勾配の値が異なることに注目してください。これは、PyTorchが逆伝播（バックプロパゲーション）を行う際に **勾配を累積** するためです。つまり、計算された勾配の値が、計算グラフのすべての葉ノード（​​リーフノード）の `grad` プロパティに加算されていくのです。正しい勾配を計算したい場合は、あらかじめ `grad` プロパティをゼロにリセットしておく必要があります。実際の学習の現場では、オプティマイザ（最適化手法）がこの処理を担ってくれます。
 
-Previously we were calling backward() function without parameters. This is essentially equivalent to calling backward(torch.tensor(1.0)), which is a useful way to compute the gradients in case of a scalar-valued function, such as loss during neural network training.
+|Note|
+|-|
+|Previously we were calling backward() function without parameters. This is essentially equivalent to calling backward(torch.tensor(1.0)), which is a useful way to compute the gradients in case of a scalar-valued function, such as loss during neural network training.|
+|これまで、引数なしで `backward()` 関数を呼び出してきました。これは実質的に `backward(torch.tensor(1.0))` を呼び出すことと同等であり、ニューラルネットワークの学習における損失（loss）のようなスカラー値関数の勾配を計算する際に有用な手法です。|
 
 ### Further Reading
 
 参考文献
 
-Autograd Mechanics
+[Autograd Mechanics](https://docs.pytorch.org/docs/2.16/notes/autograd.html)
+
+[Autogradの仕組み](https://docs.pytorch.org/docs/2.16/notes/autograd.html)
 
 ## 6. Optimizing Model Parameters
 
