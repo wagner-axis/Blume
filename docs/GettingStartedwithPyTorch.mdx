@@ -960,11 +960,7 @@ for i in range(1, cols * rows + 1):
 plt.show()
 ```
 
-Out:
-
-```python
 Sneaker, Coat, Sandal, Shirt, T-Shirt, Bag, Dress, Shirt, Sneaker
-```
 
 ![sphx_glr_data_tutorial_001](https://docs.pytorch.org/tutorials/_images/sphx_glr_data_tutorial_001.png)
 
@@ -974,7 +970,11 @@ Sneaker, Coat, Sandal, Shirt, T-Shirt, Bag, Dress, Shirt, Sneaker
 
 A custom Dataset class must implement three functions: \_\_init\_\_, \_\_len\_\_, and \_\_getitem\_\_. Take a look at this implementation; the FashionMNIST images are stored in a directory img_dir, and their labels are stored separately in a CSV file annotations_file.
 
+カスタムDatasetクラスには、`__init__`、`__len__`、`__getitem__`という3つの関数を実装する必要があります。以下の実装例を見てみましょう。ここでは、FashionMNISTの画像が`img_dir`ディレクトリに格納されており、それに対応するラベルが別のCSVファイル（`annotations_file`）に保存されています。
+
 In the next sections, we’ll break down what’s happening in each of these functions.
+
+以降のセクションでは、これらの各関数の中で何が行われているのかを詳しく解説します。
 
 ```python
 import os
@@ -1006,7 +1006,11 @@ class CustomImageDataset(Dataset):
 
 The \_\_init\_\_ function is run once when instantiating the Dataset object. We initialize the directory containing the images, the annotations file, and both transforms (covered in more detail in the next section).
 
+`__init__` 関数は、Dataset オブジェクトをインスタンス化する際に一度だけ実行されます。ここでは、画像が格納されているディレクトリ、アノテーションファイル、そして（次のセクションで詳しく説明する）各種変換処理（transforms）を初期化します。
+
 The labels.csv file looks like:
+
+`labels.csv` ファイルは、以下のような内容になっています。
 
 ```python
 tshirt1.jpg, 0
@@ -1027,6 +1031,8 @@ def __init__(self, annotations_file, img_dir, transform=None, target_transform=N
 
 The \_\_len\_\_ function returns the number of samples in our dataset.
 
+__len__関数は、データセット内のサンプル数を返します。
+
 Example:
 
 ```python
@@ -1037,6 +1043,8 @@ def __len__(self):
 #### \_\_getitem\_\_
 
 The \_\_getitem\_\_ function loads and returns a sample from the dataset at the given index idx. Based on the index, it identifies the image’s location on disk, converts that to a tensor using decode_image, retrieves the corresponding label from the csv data in self.img_labels, calls the transform functions on them (if applicable), and returns the tensor image and corresponding label in a tuple.
+
+`__getitem__` 関数は、指定されたインデックス `idx` に対応するサンプルをデータセットから読み込んで返します。この関数は、インデックスに基づいてディスク上の画像の位置を特定し、`decode_image` を用いて画像をテンソルに変換します。また、`self.img_labels` に格納されたCSVデータから対応するラベルを取得し、必要に応じて変換関数（transform）を適用した上で、テンソル形式の画像とそれに対応するラベルをタプルとして返します。
 
 ```python
 def __getitem__(self, idx):
@@ -1056,7 +1064,11 @@ DataLoadersを用いた学習用データの準備
 
 The Dataset retrieves our dataset’s features and labels one sample at a time. While training a model, we typically want to pass samples in “minibatches”, reshuffle the data at every epoch to reduce model overfitting, and use Python’s multiprocessing to speed up data retrieval.
 
+Datasetは、データセットの特徴量とラベルを1サンプルずつ取得します。モデルの学習時には、通常、サンプルを「ミニバッチ」単位で渡したり、エポックごとにデータをシャッフルしてモデルの過学習を抑制したり、Pythonのマルチプロセッシングを活用してデータ取得を高速化したりすることが求められます。
+
 DataLoader is an iterable that abstracts this complexity for us in an easy API.
+
+DataLoaderはイテラブル（反復可能オブジェクト）であり、こうした複雑な処理を扱いやすいAPIの形で抽象化して提供してくれます。
 
 ```python
 from torch.utils.data import DataLoader
@@ -1069,7 +1081,9 @@ test_dataloader = DataLoader(test_data, batch_size=64, shuffle=True)
 
 DataLoaderを反復処理する
 
-We have loaded that dataset into the DataLoader and can iterate through the dataset as needed. Each iteration below returns a batch of train_features and train_labels (containing batch_size=64 features and labels respectively). Because we specified shuffle=True, after we iterate over all batches the data is shuffled (for finer-grained control over the data loading order, take a look at Samplers).
+We have loaded that dataset into the DataLoader and can iterate through the dataset as needed. Each iteration below returns a batch of train_features and train_labels (containing batch_size=64 features and labels respectively). Because we specified shuffle=True, after we iterate over all batches the data is shuffled (for finer-grained control over the data loading order, take a look at [Samplers](https://docs.pytorch.org/docs/2.16/utils/data.html)).
+
+このデータセットをDataLoaderにロードしましたので、必要に応じてデータセットを反復処理できます。以下の各反復処理では、train_featuresとtrain_labelsのバッチ（それぞれbatch_size=64個の特徴量とラベルを含む）が返されます。shuffle=Trueを指定しているため、すべてのバッチを反復処理した後、データはシャッフルされます（データロード順序をより細かく制御するには、[サンプラー](https://docs.pytorch.org/docs/2.16/utils/data.html)を参照してください）。
 
 ```python
 # Display image and label.
@@ -1085,6 +1099,8 @@ print(f"Label: {label}")
 
 data tutorial
 
+![sphx_glr_data_tutorial_002](https://docs.pytorch.org/tutorials/_images/sphx_glr_data_tutorial_002.png)
+
 Out:
 
 ```python
@@ -1097,7 +1113,7 @@ Label: 2
 
 参考文献
 
-torch.utils.data API
+* [torch.utils.data API](https://docs.pytorch.org/docs/2.16/utils/data.html)
 
 ## 3. Transforms
 
@@ -1107,9 +1123,15 @@ Created On: Feb 09, 2021 | Last Updated: May 07, 2026 | Last Verified: Not Verif
 
 Data does not always come in its final processed form that is required for training machine learning algorithms. We use transforms to perform some manipulation of the data and make it suitable for training.
 
-All TorchVision datasets have two parameters -transform to modify the features and target_transform to modify the labels - that accept callables containing the transformation logic. The torchvision.transforms module offers several commonly-used transforms Out: of the box.
+機械学習アルゴリズムの学習に必要なデータが、最初からそのままの形で用意されているとは限りません。そこで、データに対して何らかの加工（変換）を施し、学習に適した形式に整える必要があります。
+
+All TorchVision datasets have two parameters -transform to modify the features and target_transform to modify the labels - that accept callables containing the transformation logic. The [torchvision.transforms](https://docs.pytorch.org/vision/stable/transforms.html) module offers several commonly-used transforms Out: of the box.
+
+TorchVisionのすべてのデータセットには、「特徴量を加工するための `transform`」と「ラベルを加工するための `target_transform`」という2つのパラメータが用意されています。これらには、変換ロジックを記述した呼び出し可能オブジェクト（callable）を渡すことができます。[`torchvision.transforms`](https://docs.pytorch.org/vision/stable/transforms.html) モジュールには、よく使われる変換処理があらかじめ用意されています。
 
 The FashionMNIST features are in PIL Image format, and the labels are integers. For training, we need the features as normalized tensors, and the labels as one-hot encoded tensors. To make these transformations, we use the torchvision.transforms.v2 API along with torch.nn.functional.one_hot.
+
+FashionMNISTデータセットの場合、特徴量はPIL画像形式、ラベルは整数値となっています。学習を行うには、特徴量を正規化されたテンソルに、ラベルをワンホットエンコーディングされたテンソルに変換する必要があります。こうした変換を行うために、`torchvision.transforms.v2` APIと `torch.nn.functional.one_hot` を利用します。
 
 ```python
 import torch
@@ -1172,13 +1194,17 @@ Out:
 
 ToImage() および ToDtype()
 
-The torchvision.transforms.v2 API replaces the legacy ToTensor transform with a two-step pipeline. v2.ToImage converts a PIL image or NumPy ndarray into a torchvision.tv_tensors.Image tensor, and v2.ToDtype with scale=True casts it to float32 and scales the pixel intensity values to the range [0., 1.].
+The torchvision.transforms.v2 API replaces the legacy ToTensor transform with a two-step pipeline. [v2.ToImage](https://docs.pytorch.org/vision/stable/generated/torchvision.transforms.v2.ToImage.html) converts a PIL image or NumPy ndarray into a torchvision.tv_tensors.Image tensor, and [v2.ToDtype](https://docs.pytorch.org/vision/stable/generated/torchvision.transforms.v2.ToDtype.html) with scale=True casts it to float32 and scales the pixel intensity values to the range [0., 1.].
+
+torchvision.transforms.v2 APIでは、従来のToTensor変換が2段階のパイプラインに置き換えられています。[v2.ToImage](https://docs.pytorch.org/vision/stable/generated/torchvision.transforms.v2.ToImage.html)は、PIL画像またはNumPyのndarrayをtorchvision.tv_tensors.Imageテンソルに変換し、[v2.ToDtype](https://docs.pytorch.org/vision/stable/generated/torchvision.transforms.v2.ToDtype.html)（scale=Trueを指定）は、それをfloat32型にキャストするとともに、画素値を[0., 1.]の範囲にスケーリングします。
 
 ### Lambda Transforms
 
 ラムダ変換
 
-Lambda transforms apply any user-defined lambda function. Here, we use torch.nn.functional.one_hot to turn the integer label into a one-hot encoded tensor of size 10 (the number of labels in our dataset), then cast it to float to match the expected dtype.
+Lambda transforms apply any user-defined lambda function. Here, we use [torch.nn.functional.one_hot](https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.one_hot.html) to turn the integer label into a one-hot encoded tensor of size 10 (the number of labels in our dataset), then cast it to float to match the expected dtype.
+
+Lambda変換は、ユーザーが定義した任意のラムダ関数を適用するものです。ここでは、[`torch.nn.functional.one_hot`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.one_hot.html)を用いて整数ラベルをサイズ10（データセット内のラベル数）のワンホットエンコードされたテンソルに変換し、さらに期待されるデータ型（dtype）に合わせるためにfloat型へキャストしています。
 
 ```python
 target_transform = v2.Lambda(
@@ -1190,9 +1216,11 @@ target_transform = v2.Lambda(
 
 参考文献
 
-Getting started with transforms v2
+* [Getting started with transforms v2](https://docs.pytorch.org/vision/stable/auto_examples/transforms/plot_transforms_getting_started.html)
 
-torchvision.transforms.v2 API
+[transforms v2 の利用開始](https://docs.pytorch.org/vision/stable/auto_examples/transforms/plot_transforms_getting_started.html)
+
+* [torchvision.transforms.v2 API](https://docs.pytorch.org/vision/stable/transforms.html#v2-api-reference-recommended)
 
 ## 4. Build the Neural Network
 
