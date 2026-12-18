@@ -1669,25 +1669,43 @@ False
 
 計算グラフについてさらに詳しく
 
-Conceptually, autograd keeps a record of data (tensors) and all executed operations (along with the resulting new tensors) in a directed acyclic graph (DAG) consisting of Function objects. In this DAG, leaves are the input tensors, roots are the output tensors. By tracing this graph from roots to leaves, you can automatically compute the gradients using the chain rule.
+Conceptually, autograd keeps a record of data (tensors) and all executed operations (along with the resulting new tensors) in a directed acyclic graph (DAG) consisting of [Function](https://docs.pytorch.org/docs/2.16/autograd.html#torch.autograd.Function) objects. In this DAG, leaves are the input tensors, roots are the output tensors. By tracing this graph from roots to leaves, you can automatically compute the gradients using the chain rule.
+
+概念的には、autogradはデータ（テンソル）と実行されたすべての演算（およびその結果として生成された新しいテンソル）の記録を、[Function](https://docs.pytorch.org/docs/2.16/autograd.html#torch.autograd.Function)オブジェクトから構成される有向非巡回グラフ（DAG）として保持します。このDAGにおいて、葉（リーフ）は入力テンソルであり、根（ルート）は出力テンソルです。このグラフを根から葉へと辿ることで、連鎖律（chain rule）を用いて勾配を自動的に計算することができます。
 
 In a forward pass, autograd does two things simultaneously:
 
-run the requested operation to compute a resulting tensor
+順伝播（フォワードパス）において、autogradは同時に2つの処理を行います。
 
-maintain the operation’s gradient function in the DAG.
+* run the requested operation to compute a resulting tensor
+
+要求された演算を実行し、結果となるテンソルを計算する。
+
+* maintain the operation’s gradient function in the DAG.
+
+その演算に対応する勾配関数をDAG内に保持する。
 
 The backward pass kicks off when .backward() is called on the DAG root. autograd then:
 
-computes the gradients from each .grad_fn,
+逆伝播（バックワードパス）は、DAGの根（ルート）に対して `.backward()` が呼び出されたときに開始されます。その際、autogradは以下の処理を行います。
 
-accumulates them in the respective tensor’s .grad attribute
+* computes the gradients from each .grad_fn,
 
-using the chain rule, propagates all the way to the leaf tensors.
+各 `.grad_fn` から勾配を計算する。
 
-Note
+* accumulates them in the respective tensor’s .grad attribute
 
-DAGs are dynamic in PyTorch An important thing to note is that the graph is recreated from scratch; after each .backward() call, autograd starts populating a new graph. This is exactly what allows you to use control flow statements in your model; you can change the shape, size and operations at every iteration if needed.
+それらを各テンソルの `.grad` 属性に蓄積する。
+
+* using the chain rule, propagates all the way to the leaf tensors.
+
+連鎖律を用いて、葉（リーフ）テンソルに至るまで勾配を伝播させる。
+
+
+|Note|
+|-|
+|**DAGs are dynamic in PyTorch** An important thing to note is that the graph is recreated from scratch; after each .backward() call, autograd starts populating a new graph. This is exactly what allows you to use control flow statements in your model; you can change the shape, size and operations at every iteration if needed.|
+|**PyTorchにおいて、DAG（有向非巡回グラフ）は動的です。** 重要な点として、グラフは毎回ゼロから再構築されます。`.backward()` が呼び出されるたびに、autogradは新しいグラフを構築し始めるのです。まさにこの仕組みのおかげで、モデル内で制御フロー文（if文やループなど）を使用することが可能になります。つまり、必要に応じて、反復（イテレーション）ごとにグラフの形状やサイズ、演算内容を変化させることができるのです。|
 
 ### Optional Reading: Tensor Gradients and Jacobian Products
 
