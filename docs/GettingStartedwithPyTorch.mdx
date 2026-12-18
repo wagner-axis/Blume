@@ -1228,9 +1228,13 @@ target_transform = v2.Lambda(
 
 Created On: Feb 09, 2021 | Last Updated: Aug 25, 2026 | Last Verified: Not Verified
 
-Neural networks comprise of layers/modules that perform operations on data. The torch.nn namespace provides all the building blocks you need to build your own neural network. Every module in PyTorch subclasses the nn.Module. A neural network is a module itself that consists of other modules (layers). This nested structure allows for building and managing complex architectures easily.
+Neural networks comprise of layers/modules that perform operations on data. The [torch.nn](https://docs.pytorch.org/docs/2.16/nn.html) namespace provides all the building blocks you need to build your own neural network. Every module in PyTorch subclasses the [nn.Module](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Module.html). A neural network is a module itself that consists of other modules (layers). This nested structure allows for building and managing complex architectures easily.
+
+ニューラルネットワークは、データに対して演算を行う層（モジュール）で構成されています。[`torch.nn`](https://docs.pytorch.org/docs/2.16/nn.html) 名前空間には、独自のニューラルネットワークを構築するために必要な構成要素がすべて用意されています。PyTorch におけるすべてのモジュールは、[`nn.Module`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Module.html) クラスを継承しています。ニューラルネットワークそれ自体も一つのモジュールであり、他のモジュール（層）を組み合わせて構成されます。このような入れ子構造により、複雑なアーキテクチャを容易に構築・管理することが可能になります。
 
 In the following sections, we’ll build a neural network to classify images in the FashionMNIST dataset.
+
+以降のセクションでは、FashionMNIST データセットの画像を分類するためのニューラルネットワークを構築します。
 
 ```python
 import os
@@ -1244,7 +1248,9 @@ from torchvision import datasets, transforms
 
 トレーニング用デバイスを入手する
 
-We want to be able to train our model on an accelerator such as CUDA, MPS, MTIA, or XPU. If the current accelerator is available, we will use it. Otherwise, we use the CPU.
+We want to be able to train our model on an [accelerator](https://docs.pytorch.org/docs/2.16/torch.html#accelerators) such as CUDA, MPS, MTIA, or XPU. If the current accelerator is available, we will use it. Otherwise, we use the CPU.
+
+CUDA、MPS、MTIA、XPUといった[アクセラレータ](https://docs.pytorch.org/docs/2.16/torch.html#accelerators)を用いてモデルを学習できるようにしたいと考えています。利用可能なアクセラレータがあればそれを使用し、そうでなければCPUを使用します。
 
 ```python
 device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
@@ -1262,6 +1268,8 @@ Using cuda device
 クラスを定義する
 
 We define our neural network by subclassing nn.Module, and initialize the neural network layers in __init__. Every nn.Module subclass implements the operations on input data in the forward method.
+
+ニューラルネットワークは `nn.Module` を継承するサブクラスとして定義し、その層の初期化は `__init__` メソッド内で行います。`nn.Module` のすべてのサブクラスは、入力データに対する演算を `forward` メソッド内に実装します。
 
 ```python
 class NeuralNetwork(nn.Module):
@@ -1284,6 +1292,8 @@ class NeuralNetwork(nn.Module):
 
 We create an instance of NeuralNetwork, and move it to the device, and print its structure.
 
+NeuralNetworkのインスタンスを作成し、それをデバイスに移動させ、その構造を出力します。
+
 ```python
 model = NeuralNetwork().to(device)
 print(model)
@@ -1304,9 +1314,13 @@ NeuralNetwork(
 )
 ```
 
-To use the model, we pass it the input data. This executes the model’s forward, along with some background operations. Do not call model.forward() directly!
+To use the model, we pass it the input data. This executes the model’s forward, along with some [background operations](https://github.com/pytorch/pytorch/blob/270111b7b611d174967ed204776985cefca9c144/torch/nn/modules/module.py#L866). Do not call model.forward() directly!
+
+モデルを使用するには、入力データをモデルに渡します。これにより、モデルの順伝播（forward）処理と、それに付随する[内部的な演算](https://github.com/pytorch/pytorch/blob/270111b7b611d174967ed204776985cefca9c144/torch/nn/modules/module.py#L866)が実行されます。なお、`model.forward()` を直接呼び出さないようにしてください。
 
 Calling the model on the input returns a 2-dimensional tensor with dim=0 corresponding to each output of 10 raw predicted values for each class, and dim=1 corresponding to the individual values of each output. We get the prediction probabilities by passing it through an instance of the nn.Softmax module.
+
+入力データをモデルに渡すと、2次元テンソルが返されます。このテンソルにおいて、次元0（dim=0）は各クラスに対する10個の予測値（生の値）に対応し、次元1（dim=1）はそれら個々の予測値に対応しています。この出力を `nn.Softmax` モジュールのインスタンスに通すことで、予測確率を得ることができます。
 
 ```python
 X = torch.rand(1, 28, 28, device=device)
@@ -1328,6 +1342,8 @@ Predicted class: tensor([6], device='cuda:0')
 
 Let’s break down the layers in the FashionMNIST model. To illustrate it, we will take a sample minibatch of 3 images of size 28x28 and see what happens to it as we pass it through the network.
 
+FashionMNISTモデルの各層について詳しく見ていきましょう。例として、28x28サイズの画像3枚からなるミニバッチを取り上げ、それがネットワークを通過する際にどのような変化を遂げるのかを確認します。
+
 ```python
 input_image = torch.rand(3,28,28)
 print(input_image.size())
@@ -1341,7 +1357,9 @@ torch.Size([3, 28, 28])
 
 #### nn.Flatten
 
-We initialize the nn.Flatten layer to convert each 2D 28x28 image into a contiguous array of 784 pixel values ( the minibatch dimension (at dim=0) is maintained).
+We initialize the [nn.Flatten](https://docs.pytorch.org/docs/2.16/generated/torch.nn.modules.flatten.Flatten.html) layer to convert each 2D 28x28 image into a contiguous array of 784 pixel values ( the minibatch dimension (at dim=0) is maintained).
+
+[nn.Flatten](https://docs.pytorch.org/docs/2.16/generated/torch.nn.modules.flatten.Flatten.html)層を初期化し、28x28の2次元画像それぞれを784個の画素値からなる連続的な配列へと変換します（ミニバッチの次元（dim=0）は維持されます）。
 
 ```python
 flatten = nn.Flatten()
@@ -1357,7 +1375,9 @@ torch.Size([3, 784])
 
 #### nn.Linear
 
-The linear layer is a module that applies a linear transformation on the input using its stored weights and biases.
+The [linear layer](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Linear.html) is a module that applies a linear transformation on the input using its stored weights and biases.
+
+[線形層](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Linear.html)は、保持している重みとバイアスを用いて入力に対して線形変換を適用するモジュールである。
 
 ```python
 layer1 = nn.Linear(in_features=28*28, out_features=20)
@@ -1375,7 +1395,11 @@ torch.Size([3, 20])
 
 Non-linear activations are what create the complex mappings between the model’s inputs and outputs. They are applied after linear transformations to introduce nonlinearity, helping neural networks learn a wide variety of phenomena.
 
-In this model, we use nn.ReLU between our linear layers, but there’s other activations to introduce non-linearity in your model.
+非線形活性化関数は、モデルの入力と出力の間に複雑な写像を作り出すものです。これらは線形変換の後に適用されて非線形性を導入し、ニューラルネットワークが多様な現象を学習できるようにします。
+
+In this model, we use [nn.ReLU](https://docs.pytorch.org/docs/2.16/generated/torch.nn.ReLU.html) between our linear layers, but there’s other activations to introduce non-linearity in your model.
+
+本モデルでは、線形層の間に [`nn.ReLU`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.ReLU.html) を使用していますが、モデルに非線形性を導入するための活性化関数は他にも存在します。
 
 ```python
 print(f"Before ReLU: {hidden1}\n\n")
@@ -1410,7 +1434,9 @@ After ReLU: tensor([[0.2938, 0.0000, 0.0000, 0.0000, 0.2190, 0.0000, 0.0000, 0.0
 
 #### nn.Sequential
 
-nn.Sequential is an ordered container of modules. The data is passed through all the modules in the same order as defined. You can use sequential containers to put together a quick network like seq_modules.
+[nn.Sequential](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Sequential.html) is an ordered container of modules. The data is passed through all the modules in the same order as defined. You can use sequential containers to put together a quick network like seq_modules.
+
+[nn.Sequential](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Sequential.html)は、モジュールを順序立てて保持するコンテナです。データは、定義された順序通りにすべてのモジュールを通過していきます。このシーケンシャルコンテナを利用すれば、seq_modulesのように、ネットワークを素早く構築することができます。
 
 ```python
 seq_modules = nn.Sequential(
@@ -1425,7 +1451,9 @@ logits = seq_modules(input_image)
 
 #### nn.Softmax
 
-The last linear layer of the neural network returns logits - raw values in [-infty, infty] - which are passed to the nn.Softmax module. The logits are scaled to values [0, 1] representing the model’s predicted probabilities for each class. dim parameter indicates the dimension along which the values must sum to 1.
+The last linear layer of the neural network returns logits - raw values in $$[-\infty, \infty]$$ - which are passed to the [nn.Softmax](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Softmax.html) module. The logits are scaled to values $$[0, 1]$$ representing the model’s predicted probabilities for each class. dim parameter indicates the dimension along which the values must sum to 1.
+
+ニューラルネットワークの最後の線形層は、ロジット（$$[-\infty, \infty]$$ の範囲の値）を出力し、これが [`nn.Softmax`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Softmax.html) モジュールに渡されます。ロジットは $$[0, 1]$$ の範囲の値に変換され、各クラスに対するモデルの予測確率を表すようになります。`dim` パラメータは、合計が 1 になるべき次元を指定します。
 
 ```python
 softmax = nn.Softmax(dim=1)
@@ -1438,7 +1466,11 @@ pred_probab = softmax(logits)
 
 Many layers inside a neural network are parameterized, i.e. have associated weights and biases that are optimized during training. Subclassing nn.Module automatically tracks all fields defined inside your model object, and makes all parameters accessible using your model’s parameters() or named_parameters() methods.
 
+ニューラルネットワーク内の多くの層にはパラメータが設定されています。つまり、学習中に最適化される重みやバイアスといった要素が含まれています。`nn.Module` を継承してクラスを定義すると、モデルオブジェクト内で定義されたすべてのフィールドが自動的に追跡され、モデルの `parameters()` メソッドや `named_pa​​rameters()` メソッドを通じて、それらすべてのパラメータにアクセスできるようになります。
+
 In this example, we iterate over each parameter, and print its size and a preview of its values.
+
+この例では、各パラメータを順にたどり、そのサイズと値の一部を表示します。
 
 ```python
 print(f"Model structure: {model}\n\n")
@@ -1485,7 +1517,7 @@ Layer: linear_relu_stack.4.bias | Size: torch.Size([10]) | Values : tensor([0.02
 
 参考文献
 
-torch.nn API
+* [torch.nn API](https://docs.pytorch.org/docs/2.16/nn.html)
 
 ## 5. Automatic Differentiation with torch.autograd
 
