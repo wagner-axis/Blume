@@ -277,7 +277,6 @@ We also check the model’s performance against the test dataset to ensure it is
 また、モデルが学習できていることを確認するため、テストデータセットを用いてその性能を検証します。
 
 ```python
-
 def test(dataloader, model, loss_fn):
     size = len(dataloader.dataset)
     num_batches = len(dataloader)
@@ -496,7 +495,7 @@ Tensors can be initialized in various ways. Take a look at the following example
 
 **Directly from data**
 
-**データから直接作成する**
+データから直接作成する
 
 Tensors can be created directly from data. The data type is automatically inferred.
 
@@ -509,7 +508,7 @@ x_data = torch.tensor(data)
 
 **From a NumPy array**
 
-**NumPy配列から**
+NumPy配列から
 
 Tensors can be created from NumPy arrays (and vice versa - see [Bridge with NumPy](https://docs.pytorch.org/tutorials/beginner/blitz/tensor_tutorial.html#bridge-to-np-label)).
 
@@ -522,7 +521,7 @@ x_np = torch.from_numpy(np_array)
 
 **From another tensor:**
 
-**別のテンソルから：**
+別のテンソルから：
 
 The new tensor retains the properties (shape, datatype) of the argument tensor, unless explicitly overridden.
 
@@ -551,7 +550,7 @@ Random Tensor:
 
 **With random or constant values:**
 
-**ランダムな値または定数値を用いる場合：**
+ランダムな値または定数値を用いる場合：
 
 shape is a tuple of tensor dimensions. In the functions below, it determines the dimensionality of the output tensor.
 
@@ -636,7 +635,7 @@ Try out some of the operations from the list. If you’re familiar with the NumP
 
 **Standard numpy-like indexing and slicing:**
 
-**NumPyと同様の標準的なインデックス指定やスライス：**
+NumPyと同様の標準的なインデックス指定やスライス：
 
 ```python
 tensor = torch.ones(4, 4)
@@ -679,7 +678,7 @@ tensor([[1., 0., 1., 1., 1., 0., 1., 1., 1., 0., 1., 1.],
 
 **Arithmetic operations**
 
-**算術演算**
+算術演算
 
 ```python
 # This computes the matrix multiplication between two tensors. y1, y2, y3 will have the same value
@@ -846,7 +845,7 @@ Here is an example of how to load the [Fashion-MNIST](https://github.com/zalando
 
 **We load the [FashionMNIST Dataset](https://docs.pytorch.org/vision/stable/datasets.html#fashion-mnist) with the following parameters:**
 
-**[FashionMNISTデータセット](https://docs.pytorch.org/vision/stable/datasets.html#fashion-mnist)は、以下のパラメータを指定して読み込みます。**
+[FashionMNISTデータセット](https://docs.pytorch.org/vision/stable/datasets.html#fashion-mnist)は、以下のパラメータを指定して読み込みます。
 
 * root is the path where the train/test data is stored,
 
@@ -1121,9 +1120,9 @@ Label: 2
 
 Created On: Feb 09, 2021 | Last Updated: May 07, 2026 | Last Verified: Not Verified
 
-Data does not always come in its final processed form that is required for training machine learning algorithms. We use transforms to perform some manipulation of the data and make it suitable for training.
+Data does not always come in its final processed form that is required for training machine learning algorithms. We use **transforms** to perform some manipulation of the data and make it suitable for training.
 
-機械学習アルゴリズムの学習に必要なデータが、最初からそのままの形で用意されているとは限りません。そこで、データに対して何らかの加工（変換）を施し、学習に適した形式に整える必要があります。
+機械学習アルゴリズムの学習に必要なデータが、最初からそのままの形で用意されているとは限りません。そこで、データに対して何らかの **加工（変換）** を施し、学習に適した形式に整える必要があります。
 
 All TorchVision datasets have two parameters -transform to modify the features and target_transform to modify the labels - that accept callables containing the transformation logic. The [torchvision.transforms](https://docs.pytorch.org/vision/stable/transforms.html) module offers several commonly-used transforms Out: of the box.
 
@@ -1525,11 +1524,17 @@ torch.autogradによる自動微分
 
 Created On: Feb 10, 2021 | Last Updated: Jan 16, 2024 | Last Verified: Nov 05, 2024
 
-When training neural networks, the most frequently used algorithm is back propagation. In this algorithm, parameters (model weights) are adjusted according to the gradient of the loss function with respect to the given parameter.
+When training neural networks, the most frequently used algorithm is **back propagation**. In this algorithm, parameters (model weights) are adjusted according to the **gradient** of the loss function with respect to the given parameter.
+
+ニューラルネットワークの学習において、最も頻繁に使用されるアルゴリズムは **「誤差逆伝播法（バックプロパゲーション）」** です。このアルゴリズムでは、各パラメータに対する損失関数の **勾配** に基づいて、パラメータ（モデルの重み）が調整されます。
 
 To compute those gradients, PyTorch has a built-in differentiation engine called torch.autograd. It supports automatic computation of gradient for any computational graph.
 
+これらの勾配を計算するために、PyTorchには「torch.autograd」と呼ばれる微分エンジンが組み込まれています。これは、任意の計算グラフに対して勾配を自動的に計算する機能を備えています。
+
 Consider the simplest one-layer neural network, with input x, parameters w and b, and some loss function. It can be defined in PyTorch in the following manner:
+
+入力 $x$、パラメータ $w$ および $b$、そして何らかの損失関数を持つ、最も単純な1層のニューラルネットワークを例に考えてみましょう。PyTorchでは、これを次のように定義できます。
 
 ```python
 import torch
@@ -1548,14 +1553,22 @@ loss = torch.nn.functional.binary_cross_entropy_with_logits(z, y)
 
 This code defines the following computational graph:
 
+このコードは、以下の計算グラフを定義します。
 
-In this network, w and b are parameters, which we need to optimize. Thus, we need to be able to compute the gradients of loss function with respect to those variables. In order to do that, we set the requires_grad property of those tensors.
+![comp-graph](https://docs.pytorch.org/tutorials/_images/comp-graph.png)
 
-Note
+In this network, w and b are **parameters**, which we need to optimize. Thus, we need to be able to compute the gradients of loss function with respect to those variables. In order to do that, we set the requires_grad property of those tensors.
 
-You can set the value of requires_grad when creating a tensor, or later by using x.requires_grad_(True) method.
+このネットワークにおいて、wとbは最適化が必要な **パラメータ** です。そのため、これらの変数に対する損失関数の勾配を計算できるようにしておく必要があります。これを実現するために、該当するテンソルのrequires_gradプロパティを設定します。
 
-A function that we apply to tensors to construct computational graph is in fact an object of class Function. This object knows how to compute the function in the forward direction, and also how to compute its derivative during the backward propagation step. A reference to the backward propagation function is stored in grad_fn property of a tensor. You can find more information of Function in the documentation.
+|Note|
+|-|
+|You can set the value of requires_grad when creating a tensor, or later by using x.requires_grad_(True) method.|
+|requires_gradの値は、テンソルを作成する際に指定することも、後からx.requires_grad_(True)メソッドを使用して設定することも可能です。|
+
+A function that we apply to tensors to construct computational graph is in fact an object of class Function. This object knows how to compute the function in the forward direction, and also how to compute its derivative during the backward propagation step. A reference to the backward propagation function is stored in grad_fn property of a tensor. You can find more information of Function in the [documentation](https://docs.pytorch.org/docs/2.16/autograd.html#function).
+
+計算グラフを構築するためにテンソルに適用する関数は、実際にはFunctionクラスのオブジェクトです。このオブジェクトは、順伝播（forward）における計算方法と、逆伝播（backward）のステップにおける導関数の計算方法の両方を保持しています。逆伝播のための関数への参照は、テンソルのgrad_fnプロパティに格納されます。Functionに関する詳細は、[ドキュメント](https://docs.pytorch.org/docs/2.16/autograd.html#function)を参照してください。
 
 ```python
 print(f"Gradient function for z = {z.grad_fn}")
@@ -1567,32 +1580,11 @@ Gradient function for z = <AddBackward0 object at 0x7fefb7d328c0>
 Gradient function for loss = <BinaryCrossEntropyWithLogitsBackward0 object at 0x7fefb7d32620>
 ```
 
-Computing Gradients
-To optimize weights of parameters in the neural network, we need to compute the derivatives of our loss function with respect to parameters, namely, we need 
-∂
-l
-o
-s
-s
-∂
-w
-∂w
-∂loss
-​
- 
- and 
-∂
-l
-o
-s
-s
-∂
-b
-∂b
-∂loss
-​
- 
- under some fixed values of x and y. To compute those derivatives, we call loss.backward(), and then retrieve the values from w.grad and b.grad:
+### Computing Gradients
+
+​To optimize weights of parameters in the neural network, we need to compute the derivatives of our loss function with respect to parameters, namely, we need $$\frac{\partial \text{loss}}{\partial w}$$ and  $$\frac{\partial \text{loss}}{\partial b}$$ under some fixed values of x and y. To compute those derivatives, we call loss.backward(), and then retrieve the values from w.grad and b.grad:
+
+ニューラルネットワークにおけるパラメータの重みを最適化するには、損失関数を各パラメータで微分したもの、すなわち、xとyの値を固定した状態での $$\frac{\partial \text{loss}}{\partial w}$$ および $$\frac{\partial \text{loss}}{\partial b}$$ を計算する必要があります。これらの微分値を求めるには、`loss.backward()` を呼び出し、その後 `w.grad` および `b.grad` から値を取得します。
 
 ```python
 loss.backward()
@@ -1611,17 +1603,23 @@ tensor([[0.0089, 0.2207, 0.1268],
 tensor([0.0089, 0.2207, 0.1268])
 ```
 
-Note
+|Note|
+|-|
+|We can only obtain the grad properties for the leaf nodes of the computational graph, which have requires_grad property set to True. For all other nodes in our graph, gradients will not be available.|
+|計算グラフのリーフノード（requires_gradプロパティがTrueに設定されているノード）についてのみ、勾配プロパティを取得できます。グラフ内のその他のノードについては、勾配は取得できません。|
 
-We can only obtain the grad properties for the leaf nodes of the computational graph, which have requires_grad property set to True. For all other nodes in our graph, gradients will not be available.
-
-We can only perform gradient calculations using backward once on a given graph, for performance reasons. If we need to do several backward calls on the same graph, we need to pass retain_graph=True to the backward call.
+|Note|
+|-|
+|We can only perform gradient calculations using backward once on a given graph, for performance reasons. If we need to do several backward calls on the same graph, we need to pass retain_graph=True to the backward call.|
+|パフォーマンス上の理由から、backward関数を用いた勾配計算は、特定のグラフに対して一度しか実行できません。同じグラフに対して複数回backward関数を呼び出す必要がある場合は、backward関数にretain_graph=Trueを渡す必要があります。|
 
 ### Disabling Gradient Tracking
 
 勾配追跡の無効化
 
 By default, all tensors with requires_grad=True are tracking their computational history and support gradient computation. However, there are some cases when we do not need to do that, for example, when we have trained the model and just want to apply it to some input data, i.e. we only want to do forward computations through the network. We can stop tracking computations by surrounding our computation code with torch.no_grad() block:
+
+デフォルトでは、`requires_grad=True` に設定されたすべてのテンソルは、計算履歴を追跡し、勾配計算をサポートします。しかし、そのような追跡が不要な場合もあります。例えば、モデルの学習が完了しており、それを入力データに適用したい場合（つまり、ネットワークを通じた順伝播計算のみを行いたい場合）などがこれに該当します。計算コードを `torch.no_grad()` ブロックで囲むことで、計算履歴の追跡を停止させることができます。
 
 ```python
 z = torch.matmul(x, w)+b
@@ -1641,6 +1639,8 @@ False
 
 Another way to achieve the same result is to use the detach() method on the tensor:
 
+同じ結果を得るためのもう一つの方法は、テンソルに対して detach() メソッドを使用することです。
+
 ```python
 z = torch.matmul(x, w)+b
 z_det = z.detach()
@@ -1653,10 +1653,17 @@ Out:
 False
 ```
 
-There are reasons you might want to disable gradient tracking:
-To mark some parameters in your neural network as frozen parameters.
+**There are reasons you might want to disable gradient tracking:**
 
-To speed up computations when you are only doing forward pass, because computations on tensors that do not track gradients would be more efficient.
+勾配追跡を無効にしたい場合、以下のような理由が考えられます。
+
+* To mark some parameters in your neural network as **frozen parameters**.
+
+ニューラルネットワーク内の特定のパラメータを **「凍結（固定）」パラメータ** として扱うため。
+
+* To speed up computations when you are only doing forward pass, because computations on tensors that do not track gradients would be more efficient.
+
+順伝播（フォワードパス）のみを行う際に計算を高速化するため。勾配を追跡しないテンソルに対する計算は、より効率的に行えるからです。
 
 ### More on Computational Graphs
 
