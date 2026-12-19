@@ -1782,13 +1782,17 @@ Notice that when we call backward for the second time with the same argument, th
 
 Created On: Feb 09, 2021 | Last Updated: Jul 31, 2026 | Last Verified: Nov 05, 2024
 
-Now that we have a model and data it’s time to train, validate and test our model by optimizing its parameters on our data. Training a model is an iterative process; in each iteration the model makes a guess about the output, calculates the error in its guess (loss), collects the derivatives of the error with respect to its parameters (as we saw in the previous section), and optimizes these parameters using gradient descent. For a more detailed walkthrough of this process, check out this video on backpropagation from 3Blue1Brown.
+Now that we have a model and data it’s time to train, validate and test our model by optimizing its parameters on our data. Training a model is an iterative process; in each iteration the model makes a guess about the output, calculates the error in its guess (loss), collects the derivatives of the error with respect to its parameters (as we saw in the [previous section](#5-automatic-differentiation-with-torchautograd)), and optimizes these parameters using gradient descent. For a more detailed walkthrough of this process, check out this video on [backpropagation from 3Blue1Brown](https://www.youtube.com/watch?v=tIeHLnjs5U8).
+
+モデルとデータが用意できたので、次はデータを用いてモデルのパラメータを最適化し、モデルの学習、検証、テストを行う段階です。モデルの学習は反復的なプロセスです。各反復において、モデルは出力の予測を行い、その予測における誤差（損失）を計算し、（[前節](#5-automatic-differentiation-with-torchautograd)で確認したように）各パラメータに対する誤差の導関数を求め、勾配降下法を用いてパラメータを最適化します。このプロセスの詳細については、[3Blue1Brownによる逆伝播（バックプロパゲーション）](https://www.youtube.com/watch?v=tIeHLnjs5U8)に関する[こちら](https://www.youtube.com/watch?v=tIeHLnjs5U8)の動画をご覧ください。
 
 ### Prerequisite Code
 
 前提コード
 
-We load the code from the previous sections on Datasets & DataLoaders and Build Model.
+We load the code from the previous sections on [Datasets & DataLoaders](https://docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html) and [Build Model](https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html).
+
+[「データセットとデータローダー（Datasets & DataLoaders）」](https://docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html)および[「モデルの構築（Build Model）」](https://docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html)に関する前節のコードを読み込みます。
 
 ```python
 import torch
@@ -1874,15 +1878,25 @@ model = NeuralNetwork()
 
 ハイパーパラメータ
 
-Hyperparameters are adjustable parameters that let you control the model optimization process. Different hyperparameter values can impact model training and convergence rates (read more about hyperparameter tuning)
+Hyperparameters are adjustable parameters that let you control the model optimization process. Different hyperparameter values can impact model training and convergence rates ([read more](https://docs.pytorch.org/tutorials/beginner/hyperparameter_tuning_tutorial.html) about hyperparameter tuning)
+
+ハイパーパラメータとは、モデルの最適化プロセスを制御するために調整可能なパラメータのことです。ハイパーパラメータに設定する値は、モデルの学習や収束の速さに影響を与える可能性があります（ハイパーパラメータ・チューニングの詳細については、[こちら](https://docs.pytorch.org/tutorials/beginner/hyperparameter_tuning_tutorial.html)を参照してください）。
 
 We define the following hyperparameters for training:
 
-Number of Epochs - the number of times to iterate over the dataset
+学習に向けて、以下のハイパーパラメータを定義します。
 
-Batch Size - the number of data samples propagated through the network before the parameters are updated
+* **Number of Epochs** - the number of times to iterate over the dataset
 
-Learning Rate - how much to update models parameters at each batch/epoch. Smaller values yield slow learning speed, while large values may result in unpredictable behavior during training.
+**エポック数（Number of Epochs）** - データセット全体を何回繰り返して学習するかを示す回数
+
+* **Batch Size** - the number of data samples propagated through the network before the parameters are updated
+
+**バッチサイズ（Batch Size）** - パラメータを更新する前に、ネットワークを通じて処理するデータサンプルの数
+
+* **Learning Rate** - how much to update models parameters at each batch/epoch. Smaller values yield slow learning speed, while large values may result in unpredictable behavior during training.
+
+**学習率（Learning Rate）** - 各バッチまたはエポックにおいて、モデルのパラメータをどの程度更新するかを示す値。値を小さくすると学習速度は遅くなりますが、逆に大きくしすぎると、学習中に予測不可能な挙動を引き起こす可能性があります。
 
 ```python
 learning_rate = 1e-3
@@ -1896,23 +1910,39 @@ epochs = 5
 
 Once we set our hyperparameters, we can then train and optimize our model with an optimization loop. Each iteration of the optimization loop is called an epoch.
 
+ハイパーパラメータを設定したら、最適化ループを用いてモデルの学習と最適化を行うことができます。この最適化ループにおける各反復処理を「エポック」と呼びます。
+
 Each epoch consists of two main parts:
 
-The Train Loop - iterate over the training dataset and try to converge to optimal parameters.
+各エポックは、主に以下の2つのパートで構成されます。
 
-The Validation/Test Loop - iterate over the test dataset to check if model performance is improving.
+* **The Train Loop** - iterate over the training dataset and try to converge to optimal parameters.
 
-Let’s briefly familiarize ourselves with some of the concepts used in the training loop. Jump ahead to see the Full Implementation of the optimization loop.
+**学習ループ（Train Loop）** - 学習用データセットを反復処理し、最適なパラメータへと収束させることを目指します。
+
+* **The Validation/Test Loop** - iterate over the test dataset to check if model performance is improving.
+
+**検証／テストループ（Validation/Test Loop）** - テスト用データセットを反復処理し、モデルの性能が向上しているかを確認します。
+
+Let’s briefly familiarize ourselves with some of the concepts used in the training loop. Jump ahead to see the [Full Implementation](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html#full-impl-label) of the optimization loop.
+
+まずは、学習ループで使用されるいくつかの概念について簡単に理解しておきましょう。最適化ループの[完全な実装](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html#full-impl-label)については、先に進んで確認してください。
 
 ### Loss Function
 
 損失関数
 
-When presented with some training data, our untrained network is likely not to give the correct answer. Loss function measures the degree of dissimilarity of obtained result to the target value, and it is the loss function that we want to minimize during training. To calculate the loss we make a prediction using the inputs of our given data sample and compare it against the true data label value.
+When presented with some training data, our untrained network is likely not to give the correct answer. **Loss function** measures the degree of dissimilarity of obtained result to the target value, and it is the loss function that we want to minimize during training. To calculate the loss we make a prediction using the inputs of our given data sample and compare it against the true data label value.
 
-Common loss functions include nn.MSELoss (Mean Square Error) for regression tasks, and nn.NLLLoss (Negative Log Likelihood) for classification. nn.CrossEntropyLoss combines nn.LogSoftmax and nn.NLLLoss.
+学習前のネットワークに訓練データを与えても、正しい答えが得られるとは限りません。損失関数（loss function）は、得られた結果が目標値とどれだけ異なっているかを測定するものであり、学習の過程で最小化を目指す対象となります。損失を計算するには、与えられたデータサンプルの入力を用いて予測を行い、その結果を本来の正解ラベルと比較します。
+
+Common loss functions include [nn.MSELoss](https://docs.pytorch.org/docs/2.16/generated/torch.nn.MSELoss.html#torch.nn.MSELoss) (Mean Square Error) for regression tasks, and [nn.NLLLoss](https://docs.pytorch.org/docs/2.16/generated/torch.nn.NLLLoss.html#torch.nn.NLLLoss) (Negative Log Likelihood) for classification. [nn.CrossEntropyLoss](https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html#torch.nn.CrossEntropyLoss) combines nn.LogSoftmax and nn.NLLLoss.
+
+一般的な損失関数には、回帰タスク向けの [`nn.MSELoss`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.MSELoss.html#torch.nn.MSELoss)（平均二乗誤差）や、分類タスク向けの [`nn.NLLLoss`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.NLLLoss.html#torch.nn.NLLLoss)（負対数尤度）などがあります。また、[`nn.CrossEntropyLoss`](https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html#torch.nn.CrossEntropyLoss) は `nn.LogSoftmax` と `nn.NLLLoss` を組み合わせたものです。
 
 We pass our model’s output logits to nn.CrossEntropyLoss, which will normalize the logits and compute the prediction error.
+
+モデルが出力したロジット（logits）を `nn.CrossEntropyLoss` に渡すと、この関数がロジットを正規化した上で、予測誤差を計算します。
 
 ```python
 # Initialize the loss function
@@ -1923,9 +1953,13 @@ loss_fn = nn.CrossEntropyLoss()
 
 オプティマイザ
 
-Optimization is the process of adjusting model parameters to reduce model error in each training step. Optimization algorithms define how this process is performed (in this example we use Stochastic Gradient Descent). All optimization logic is encapsulated in the optimizer object. Here, we use the SGD optimizer; additionally, there are many different optimizers available in PyTorch such as ADAM and RMSProp, that work better for different kinds of models and data.
+Optimization is the process of adjusting model parameters to reduce model error in each training step. **Optimization algorithms** define how this process is performed (in this example we use Stochastic Gradient Descent). All optimization logic is encapsulated in the optimizer object. Here, we use the SGD optimizer; additionally, there are many [different optimizers](https://docs.pytorch.org/docs/2.16/optim.html) available in PyTorch such as ADAM and RMSProp, that work better for different kinds of models and data.
+
+最適化とは、各学習ステップにおいてモデルの誤差を小さくするために、モデルのパラメータを調整するプロセスです。このプロセスをどのように実行するかを定めるのが最適化アルゴリズムであり、本例では「確率的勾配降下法（Stochastic Gradient Descent: SGD）」を使用します。最適化に関するロジックはすべて、オプティマイザ（optimizer）オブジェクトにカプセル化されています。ここではSGDオプティマイザを使用しますが、PyTorchには他にもADAMやRMSPropなど、さまざまなオプティマイザが用意されており、モデルやデータの種類に応じて最適なものを選ぶことができます。
 
 We initialize the optimizer by registering the model’s parameters that need to be trained, and passing in the learning rate hyperparameter.
+
+オプティマイザを初期化する際には、学習対象となるモデルのパラメータを登録し、ハイパーパラメータである学習率（learning rate）を渡します。
 
 ```python
 optimizer = torch.optim.SGD(model.parameters(), lr=learning_rate)
@@ -1933,17 +1967,27 @@ optimizer = torch.optim.SGD(model.parameters(), lr=learning_rate)
 
 Inside the training loop, optimization happens in three steps:
 
-Call optimizer.zero_grad() to reset the gradients of model parameters. Gradients by default add up; to prevent double-counting, we explicitly zero them at each iteration.
+トレーニングループ内では、最適化は以下の3つのステップで行われます。
 
-Backpropagate the prediction loss with a call to loss.backward(). PyTorch deposits the gradients of the loss w.r.t. each parameter.
+* Call optimizer.zero_grad() to reset the gradients of model parameters. Gradients by default add up; to prevent double-counting, we explicitly zero them at each iteration.
 
-Once we have our gradients, we call optimizer.step() to adjust the parameters by the gradients collected in the backward pass.
+まず、`optimizer.zero_grad()` を呼び出し、モデルパラメータの勾配をリセットします。勾配はデフォルトでは累積される仕組みになっているため、二重計上を防ぐために、各反復（イテレーション）ごとに明示的にゼロへリセットします。
+
+* Backpropagate the prediction loss with a call to loss.backward(). PyTorch deposits the gradients of the loss w.r.t. each parameter.
+
+次に、`loss.backward()` を呼び出して予測損失を逆伝播（バックプロパゲーション）させます。これにより、各パラメータに対する損失の勾配が計算され、PyTorchによって保持されます。
+
+* Once we have our gradients, we call optimizer.step() to adjust the parameters by the gradients collected in the backward pass.
+
+勾配が算出されたら、`optimizer.step()` を呼び出します。これにより、逆伝播の過程で得られた勾配に基づいて、モデルのパラメータが更新（調整）されます。
 
 ### Full Implementation
 
 完全な実装
 
 We define train_loop that loops over our optimization code, and test_loop that evaluates the model’s performance against our test data.
+
+最適化コードを繰り返し実行する「train_loop」と、テストデータを用いてモデルの性能を評価する「test_loop」を定義します。
 
 ```python
 def train_loop(dataloader, model, loss_fn, optimizer):
@@ -1988,6 +2032,8 @@ def test_loop(dataloader, model, loss_fn):
 ```
 
 We initialize the loss function and optimizer, and pass it to train_loop and test_loop. Feel free to increase the number of epochs to track the model’s improving performance.
+
+損失関数と最適化手法を初期化し、それらを `train_loop` および `test_loop` に渡します。エポック数を増やしてみることで、モデルの性能が向上していく様子を確認できます。
 
 ```python
 loss_fn = nn.CrossEntropyLoss()
