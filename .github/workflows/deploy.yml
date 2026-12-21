@@ -11,8 +11,6 @@ permissions:
 
 concurrency:
   group: "pages"
-  # 💡 連続でプッシュした際に古いデプロイジョブを自動キャンセルし、
-  # バージョンの先祖返りや無駄なリソース消費を防ぐため true を推奨します。
   cancel-in-progress: true
 
 jobs:
@@ -25,21 +23,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '22.19' # Blumeの推奨要件（22.19以上）に合わせる
           cache: 'npm'
       
-      # 💡 Pages用の基本設定（パスの自動解決など）を行う公式アクションを挟むとより確実です。
       - uses: actions/configure-pages@v5
-      
-      # 💡 開発環境と本番環境のバージョンを完全に一致させるため、npm install ではなく npm ci を推奨します。
       - run: npm ci
-
-      # package-lock.json に含まれる他OS用バイナリの誤解決を回避するため --no-package-lock を指定
-      #- run: npm install --no-package-lock --no-audit --no-fund
-
       - run: npx blume build
+
+      # 💡 ビルド結果のフォルダ確認用（エラー切り分けのため）
+      - name: Check build output
+        run: ls -la && ls -la ./dist
       
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: ./dist
       - uses: actions/deploy-pages@v4
