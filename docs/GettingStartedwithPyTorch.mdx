@@ -244,6 +244,8 @@ Read more about [building neural networks in PyTorch](#4-build-the-neural-networ
 
 To train a model, we need a loss function and an optimizer.
 
+モデルを訓練するには、損失関数と最適化手法が必要です。
+
 ```python
 loss_fn = nn.CrossEntropyLoss()
 optimizer = torch.optim.SGD(model.parameters(), lr=1e-3)
