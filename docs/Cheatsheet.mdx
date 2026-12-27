@@ -89,13 +89,13 @@ sidebar:
 
 ### 3.1 計算ステップ×Tensor形状×PyTorchコード関連図
 
-![計算ステップとTensor形状とPyTorchコードの対応](./images/step_code_shape_mapping.png)
+![計算ステップとTensor形状とPyTorchコードの対応](./images/step_code_shape_mapping.jpeg)
 
 計算ステップとTensor形状とPyTorchコードの対応：左の「計算ステップ」、中央の「Tensor形状の変化」（代表例・一部省略あり）、右の「PyTorchコード対応」を横並びで結び、どの数式・形状変換がどのクラス／メソッドに実装されているかを確認できるようにしています。
 
 ### 3.2 Transformer テンソル形状の視覚化（軸の階層と立体イメージ）
 
-![テンソル形状の立体イメージ](./images/tensor_shapes_visual.png)
+![テンソル形状の立体イメージ](./images/tensor_shapes_visual.jpeg)
 
 テンソル形状の立体イメージ：各段階の軸の階層（左から `B → T → h → D/d_k/d_ff/V`）と、2D行列・3D立体・並列ヘッド・$O(T^2)$ 律速の視覚イメージを対応付けています。
 
