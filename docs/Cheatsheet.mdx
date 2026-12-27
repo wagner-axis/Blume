@@ -7,73 +7,76 @@ sidebar:
 ---
 
 「Transformerのカンニングペーパ」を、用語集・図解・計算ステップ・Tensor形状の変化・PyTorchコードで整理しました。
-これは「Transformer（理論・アーキテクチャ）とPyTorch（実装コード）を、1つの共通言語（用語・次元記号・テンソル形状）で迷わず対応づけられるようにした設計書（リファレンス）」です。 
+これは「Transformer（理論・アーキテクチャ）とPyTorch（実装コード）を、1つの共通言語（用語・次元記号・テンソル形状）で迷わず対応づけられるようにした設計書（リファレンス）」です。
 
 具体的に何を伝えているのかを、4つの層に分けると分かりやすくなります。
 
-1. 「何がどこにあるか」の対応表（用語集・次元記号）
-論文側の概念（Embedding、Multi-Head Attention、LayerNorm、Lossなど）と、PyTorch側の部品（nn.Embedding、nn.MultiheadAttention、nn.LayerNorm、nn.CrossEntropyLossなど）を結びつけています。
-さらに B（バッチ）、T_q / T_k（系列長）、d_model（隠れ次元）、h（ヘッド数）、d_k / d_v（ヘッド次元）、V（語彙サイズ）を固定し、層ごとの読み違いを防いでいます。
+1. **「何がどこにあるか」の対応表（用語集・次元記号）**
+   論文側の概念（Embedding、Multi-Head Attention、LayerNorm、Lossなど）と、PyTorch側の部品（`nn.Embedding`、`nn.MultiheadAttention`、`nn.LayerNorm`、`nn.CrossEntropyLoss`など）を結びつけています。
+   さらに `B`（バッチ）、`T_q / T_k`（系列長）、`d_model`（隠れ次元）、`h`（ヘッド数）、`d_k / d_v`（ヘッド次元）、`V`（語彙サイズ）を固定し、層ごとの読み違いを防いでいます。
+   - 次元関係式の目安: `d_model = h * d_k`（通常 `d_k = d_v`）、Self-Attention では `T_q = T_k = T`、Cross-Attention では `Q` がターゲット側（`T_t`）、`K/V` がエンコーダ記憶側（`T_s`）。
 
-2. 「データがどう変形していくか」の道筋（計算ステップ × Tensor形状）
-入力ID (B, T_s) が、埋め込み・位置加算 (B, T, D) → ヘッド分割 (B, h, T, d_k) → 注意行列 (B, h, T_q, T_k) → FFN拡張 (B, T, d_ff) → Logits (B, T_t, V) → 損失計算用 (B*T_t, V) と姿を変える流れを示しています。 
-特に Attention行列 (B, h, T_q, T_k) が系列長の2乗$$O(T^2)$$で膨らむボトルネックであることを明示し、「なぜ長文でメモリが詰まるのか」「なぜマスクやKVキャッシュが必要になるのか」の理由につなげています。 
+2. **「データがどう変形していくか」の道筋（計算ステップ × Tensor形状）**
+   入力ID `(B, T_s)` が、埋め込み・位置加算 `(B, T, D)` → ヘッド分割 `(B, h, T, d_k)` → 注意行列 `(B, h, T_q, T_k)` → FFN拡張 `(B, T, d_ff)` → Logits `(B, T_t, V)` → 損失計算用 `(B*T_t, V)` と姿を変える流れを示しています。
+   特に Attention行列 `(B, h, T_q, T_k)` が系列長の2乗 $O(T^2)$ で膨らむボトルネックであることを明示し、「なぜ長文でメモリが詰まるのか」「なぜマスクやKVキャッシュが必要になるのか」の理由につなげています。
 
-3. 「図とコードのズレをなくす」ための整理（2枚の図解の役割）
-tensor_shapes_visual.png は、各軸が表す構造（2D表・3D特徴・並列ヘッド・正方行列）を視覚化するための図です。 
-step_code_shape_mapping.png は、「数式・ステップ」「形状」「コード行」を横並びにして、バグが出やすい形状不整合（batch_first や reshape の前後）を追いやすくするための図です。 
+3. **「図とコードのズレをなくす」ための整理（2枚の図解の役割）**
+   `tensor_shapes_visual.png` は、各軸が表す構造（2D表・3D特徴・並列ヘッド・正方行列）を視覚化するための図です。
+   `step_code_shape_mapping.png` は、「数式・ステップ」「形状」「コード行」を横並びにして、バグが出やすい形状不整合（`batch_first` や `reshape` の前後）を追いやすくするための図です。
 
-4. 「動かせる最小形」の提示（MiniEncoderDecoderTransformer）
-上記の対応関係を机上の空論で終わらせず、encode()・decode()・forward() と学習／推論ループ（train() / eval() + no_grad()）に落とし込んだ雛形としてまとめています。
+4. **「動かせる最小形」の提示（`MiniEncoderDecoderTransformer`）**
+   上記の対応関係を机上の空論で終わらせず、`encode()`・`decode()`・`forward()` と学習／推論ループ（`train()` / `eval()` + `no_grad()`）に落とし込んだ雛形としてまとめています。
 
 ## 1. 用語集（共通用語・次元記号）
 
 ### 1.1 Transformer × PyTorch 共通用語
 
-|用語|日本語訳|コード対応の目安|役割・概要
-|-|-|-|-|
-|Tensor|テンソル|torch.Tensor|入出力・中間表現を保持する多次元配列|
-|Device|デバイス|torch.device, .to(device)|CPU / GPU など演算を実行する配置先|
-|Model / Architecture|モデル構造|MiniEncoderDecoderTransformer|nn.Module ベースの全体ネットワーク|
-|Layer / Module|層・モジュール|nn.Module, nn.ModuleList|再利用可能な演算単位・層コンテナ|
-|Parameter / Weight|パラメータ・重み|model.parameters(), state_dict()|学習で更新される行列・ベクトル|
-|Embedding|埋め込み|nn.Embedding(vocab_size, d_model)|トークンIDを連続ベクトルへ変換|
-|Positional Encoding|位置エンコーディング|PositionalEncoding (register_buffer("pe"))|系列位置情報を表現へ加算|
-|Encoder / Decoder|エンコーダ・デコーダ|encode(), decode()|入力文脈の符号化と系列生成の分割|
-|Attention / Self-Attention|アテンション / 自己注意|self.self_attn (nn.MultiheadAttention)|系列内の関連度重みによる情報集約|
-|Multi-Head Attention|マルチヘッド注意|num_heads 分割＋Concat|複数部分空間での並列Attention|
-|Q, K, V|クエリ・キー・バリュー|線形射影（in_proj / Linear）|類似度算出（Q, K）と重み付け集約（V）|
-|FFN|順伝播ネットワーク|self.ffn (Linear, GELU, Dropout, Linear)|各位置に独立適用する全結合ブロック|
-|Layer Normalization|層正規化|nn.LayerNorm(d_model)|特徴次元ごとの分布正規化|
-|Residual Connection|残差接続|x + dropout(sublayer(x))|勾配経路を保つスキップ加算|
-|Loss Function|損失関数|nn.CrossEntropyLoss()|予測Logitsと正解IDの誤差算出|
-|Autograd|自動微分|loss.backward()|計算グラフからの勾配算出|
-|Optimizer|オプティマイザ|torch.optim.AdamW|勾配に基づく重み更新|
-|Training / Inference|学習 / 推論|model.train() / model.eval() + no_grad()|学習モードと推論モードの切替|
+| 用語 | 日本語訳 | コード対応の目安 | 役割・概要 |
+| :--- | :--- | :--- | :--- |
+| Tensor | テンソル | `torch.Tensor` | 入出力・中間表現を保持する多次元配列 |
+| Device | デバイス | `torch.device`, `.to(device)` | CPU / GPU など演算を実行する配置先 |
+| Model / Architecture | モデル構造 | `MiniEncoderDecoderTransformer` | `nn.Module` ベースの全体ネットワーク |
+| Layer / Module | 層・モジュール | `nn.Module`, `nn.ModuleList` | 再利用可能な演算単位・層コンテナ |
+| Parameter / Weight | パラメータ・重み | `model.parameters()`, `state_dict()` | 学習で更新される行列・ベクトル |
+| Embedding | 埋め込み | `nn.Embedding(vocab_size, d_model)` | トークンIDを連続ベクトルへ変換 |
+| Positional Encoding | 位置エンコーディング | `PositionalEncoding` (`register_buffer("pe")`) | 系列位置情報を表現へ加算 |
+| Encoder / Decoder | エンコーダ・デコーダ | `encode()`, `decode()` | 入力文脈の符号化と系列生成の分割 |
+| Attention / Self-Attention | アテンション / 自己注意 | `self.self_attn` (`nn.MultiheadAttention`) | 系列内の関連度重みによる情報集約 |
+| Multi-Head Attention | マルチヘッド注意 | `num_heads` 分割＋`Concat` | 複数部分空間での並列Attention |
+| Q, K, V | クエリ・キー・バリュー | 線形射影（`in_proj` / `Linear`） | 類似度算出（Q, K）と重み付け集約（V） |
+| FFN | 順伝播ネットワーク | `self.ffn` (`Linear, GELU, Dropout, Linear`) | 各位置に独立適用する全結合ブロック |
+| Layer Normalization | 層正規化 | `nn.LayerNorm(d_model)` | 特徴次元ごとの分布正規化 |
+| Residual Connection | 残差接続 | `x + dropout(sublayer(x))` | 勾配経路を保つスキップ加算 |
+| Loss Function | 損失関数 | `nn.CrossEntropyLoss()` | 予測Logitsと正解IDの誤差算出 |
+| Autograd | 自動微分 | `loss.backward()` | 計算グラフからの勾配算出 |
+| Optimizer | オプティマイザ | `torch.optim.AdamW` | 勾配に基づく重み更新 |
+| Training / Inference | 学習 / 推論 | `model.train()` / `model.eval()` + `no_grad()` | 学習モードと推論モードの切替 |
 
 ### 1.2 次元・系列記号
 
-|次元・系列記号|説明|
-|-|-|
-|B（batch_size）|同時処理するサンプル数|
-|T_q, T_k（T_s, T_t, T）|クエリ側・キー/バリュー側系列長（Self-Attention では T_q = T_k = T）|
-|d_model（D, embed_dim）|隠れ次元（残差ストリームの基準次元）|
-|h（num_heads）|Multi-Head Attention の並列分割数|
-|d_k, d_v（head_dim）|1ヘッドあたりの次元（通常 d_k = d_v = d_model / h）|
-|V（vocab_size）|語彙サイズ（Embedding 行数・Logits 最終次元）|
+| 次元・系列記号 | 説明 |
+| :--- | :--- |
+| `B`（`batch_size`） | 同時処理するサンプル数 |
+| `T_q, T_k`（`T_s, T_t, T`） | クエリ側・キー/バリュー側系列長（Self-Attention では `T_q = T_k = T`） |
+| `d_model`（`D, embed_dim`） | 隠れ次元（残差ストリームの基準次元） |
+| `h`（`num_heads`） | Multi-Head Attention の並列分割数 |
+| `d_k, d_v`（`head_dim`） | 1ヘッドあたりの次元（通常 `d_k = d_v = d_model / h`） |
+| `V`（`vocab_size`） | 語彙サイズ（Embedding 行数・Logits 最終次元） |
 
 ## 2. 計算ステップと Tensor 形状の変化
 
-|前提例|B=8, T_s=12, T_t=10, d_model=128, h=4, d_k=d_v=32, d_ff=256, V=1000。|
-|-|-|
-|入力ID取得|src_ids, tgt_in を (B, T_s), (B, T_t)（int64）として用意する。
-|埋め込み＋位置加算|Embedding で (B, T, d_model) へ変換し、PositionalEncoding（(1, max_len, d_model) のバッファ）を加算する。|
-|線形射影・ヘッド分割|$$Q, K, V$$ を射影後、view(B, T, h, d_k).transpose(1, 2) で (B, h, T, d_k)（$$V$$ は d_v）へ並べ替える。|
-|点積注意・マスキング|$$S = QK^{\top}/\sqrt{d_k}$$ を計算し、因果マスク（diagonal=1 のブール上三角）を加算して softmax で (B, h, T_q, T_k) の重みを得る。ここが $$O(T^2)$$ のメモリ・計算律速になる。|
-|結合・出力射影|重みと $$V$$ の加重和を全ヘッド結合し、out_proj で (B, T_q, d_model) へ戻す。|
-|残差接続・LayerNorm|norm1(x + dropout(attn_out)) を適用し、Decoder では cross_attn(y, mem, mem) を重ねる。|
-|FFN 中間拡張|Linear(d_model, d_ff) → GELU → Dropout → Linear(d_ff, d_model) で一時的に d_ff へ拡張してから戻す。|
-|Logits・損失展開|self.proj(y) で (B, T_t, V) を出し、reshape(-1, V) で (B*T_t, V) に平坦化して nn.CrossEntropyLoss へ渡す。|
+前提例：`B=8, T_s=12, T_t=10, d_model=128, h=4, d_k=d_v=32, d_ff=256, V=1000`。
+
+| ステップ | 説明・実装メモ |
+| :--- | :--- |
+| 入力ID取得 | `src_ids`, `tgt_in` を `(B, T_s)`, `(B, T_t)`（`int64`）として用意する。 |
+| 埋め込み＋位置加算 | `Embedding` で `(B, T, d_model)` へ変換し、`PositionalEncoding`（`(1, max_len, d_model)` のバッファ）を加算する。 |
+| 線形射影・ヘッド分割 | $Q, K, V$ を射影後、スクラッチ／概念上は `view(B, T, h, d_k).transpose(1, 2)` で `(B, h, T, d_k)`（$V$ は `d_v`）へ並べ替える。※最小実装コードでは `nn.MultiheadAttention(..., batch_first=True)` 内部で処理。 |
+| 点積注意・マスキング | $S = QK^{\top}/\sqrt{d_k}$ を計算し、因果マスク（`diagonal=1` のブール上三角）を加算して `softmax` で `(B, h, T_q, T_k)` の重みを得る。ここが $O(T^2)$ のメモリ・計算律速になる。 |
+| 結合・出力射影 | 重みと $V$ の加重和を全ヘッド結合し、`out_proj`（`nn.MultiheadAttention` 内包）で `(B, T_q, d_model)` へ戻す。 |
+| 残差接続・LayerNorm | `norm1(x + dropout(attn_out))` を適用し、Decoder では `cross_attn(y, mem, mem)` と `norm_cross` / `norm2` を重ねる。 |
+| FFN 中間拡張 | `Linear(d_model, d_ff) → GELU → Dropout → Linear(d_ff, d_model)` で一時的に `d_ff` へ拡張してから戻す。 |
+| Logits・損失展開 | `self.proj(y)` で `(B, T_t, V)` を出し、`reshape(-1, V)` で `(B*T_t, V)` に平坦化して `nn.CrossEntropyLoss` へ渡す（パディング時は `ignore_index` を指定）。 |
 
 ## 3. 図解の読み方（関連性）
 
@@ -81,17 +84,17 @@ step_code_shape_mapping.png は、「数式・ステップ」「形状」「コ�
 
 ![計算ステップとTensor形状とPyTorchコードの対応](./images/step_code_shape_mapping.png)
 
-計算ステップとTensor形状とPyTorchコードの対応：左の「計算ステップ」、中央の「Tensor形状の変化」、右の「PyTorchコード対応」を横並びで結び、どの数式・形状変換がどのクラス／メソッドに実装されているかを確認できるようにしています。
+計算ステップとTensor形状とPyTorchコードの対応：左の「計算ステップ」、中央の「Tensor形状の変化」（代表例・一部省略あり）、右の「PyTorchコード対応」を横並びで結び、どの数式・形状変換がどのクラス／メソッドに実装されているかを確認できるようにしています。
 
 ### 3.2 Transformer テンソル形状の視覚化（軸の階層と立体イメージ）
 
 ![テンソル形状の立体イメージ](./images/tensor_shapes_visual.png)
 
-テンソル形状の立体イメージ：各段階の軸の階層（左から B → T → h → D/d_k/d_ff/V）と、2D行列・3D立体・並列ヘッド・O(T^2 ) 律速の視覚イメージを対応付けています。
+テンソル形状の立体イメージ：各段階の軸の階層（左から `B → T → h → D/d_k/d_ff/V`）と、2D行列・3D立体・並列ヘッド・$O(T^2)$ 律速の視覚イメージを対応付けています。
 
 ## 4. PyTorch 最小実装コード
 
-```Python
+```python
 import math
 import torch
 import torch.nn as nn
@@ -231,4 +234,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
 ```
