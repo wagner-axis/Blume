@@ -19,7 +19,7 @@ sidebar:
 
 2. **「データの形状と変遷」の流れ（計算ステップ × Tensor形状）**
 
-入力ID `(B, T_s)` が、埋め込み・位置加算 `(B, T, D)` → ヘッド分割 `(B, h, T, d_k)` → 注意行列 `(B, h, T_q, T_k)` → FFN拡張 `(B, T, d_ff)` → Logits `(B, T_t, V)` → 損失計算用 `(B*T_t, V)` と姿を変える流れを示しています。
+入力ID `(B, T_s)` が、埋め込み・位置加算 `(B, T, d_model)` → ヘッド分割 `(B, h, T, d_k)` → 注意行列 `(B, h, T_q, T_k)` → FFN拡張 `(B, T, d_ff)` → Logits `(B, T_t, V)` → 損失計算用 `(B*T_t, V)` と姿を変える流れを示しています。
 
 特に Attention行列 `(B, h, T_q, T_k)` が系列長の2乗 $$O(T^2)$$ で膨らむボトルネックであることを明示し、「なぜ長文でメモリが詰まるのか」「なぜマスクやKVキャッシュが必要になるのか」の理由につなげています。
 
@@ -83,6 +83,7 @@ sidebar:
 | 残差接続・LayerNorm | `norm1(x + dropout(attn_out))` を適用し、Decoder では `cross_attn(y, mem, mem)` と `norm_cross` / `norm2` を重ねる。 |
 | FFN 中間拡張 | `Linear(d_model, d_ff) → GELU → Dropout → Linear(d_ff, d_model)` で一時的に `d_ff` へ拡張してから戻す。 |
 | Logits・損失展開 | `self.proj(y)` で `(B, T_t, V)` を出し、`reshape(-1, V)` で `(B*T_t, V)` に平坦化して `nn.CrossEntropyLoss` へ渡す（パディング時は `ignore_index` を指定）。 |
+
 
 ## 3. 図解の読み方（関連性）
 
