@@ -12,20 +12,28 @@ sidebar:
 具体的に何を伝えているのかを、4つの層に分けると分かりやすくなります。
 
 1. **「何がどこにあるか」の対応表（用語集・次元記号）**
-   論文側の概念（Embedding、Multi-Head Attention、LayerNorm、Lossなど）と、PyTorch側の部品（`nn.Embedding`、`nn.MultiheadAttention`、`nn.LayerNorm`、`nn.CrossEntropyLoss`など）を結びつけています。
-   さらに `B`（バッチ）、`T_q / T_k`（系列長）、`d_model`（隠れ次元）、`h`（ヘッド数）、`d_k / d_v`（ヘッド次元）、`V`（語彙サイズ）を固定し、層ごとの読み違いを防いでいます。
-   - 次元関係式の目安: `d_model = h * d_k`（通常 `d_k = d_v`）、Self-Attention では `T_q = T_k = T`、Cross-Attention では `Q` がターゲット側（`T_t`）、`K/V` がエンコーダ記憶側（`T_s`）。
 
-2. **「データがどう変形していくか」の道筋（計算ステップ × Tensor形状）**
-   入力ID `(B, T_s)` が、埋め込み・位置加算 `(B, T, D)` → ヘッド分割 `(B, h, T, d_k)` → 注意行列 `(B, h, T_q, T_k)` → FFN拡張 `(B, T, d_ff)` → Logits `(B, T_t, V)` → 損失計算用 `(B*T_t, V)` と姿を変える流れを示しています。
-   特に Attention行列 `(B, h, T_q, T_k)` が系列長の2乗 $O(T^2)$ で膨らむボトルネックであることを明示し、「なぜ長文でメモリが詰まるのか」「なぜマスクやKVキャッシュが必要になるのか」の理由につなげています。
+ 論文側の概念（Embedding、Multi-Head Attention、LayerNorm、Lossなど）と、PyTorch側の部品（`nn.Embedding`、`nn.MultiheadAttention`、`nn.LayerNorm`、`nn.CrossEntropyLoss`など）を結びつけています。
 
-3. **「図とコードのズレをなくす」ための整理（2枚の図解の役割）**
-   `tensor_shapes_visual.png` は、各軸が表す構造（2D表・3D特徴・並列ヘッド・正方行列）を視覚化するための図です。
-   `step_code_shape_mapping.png` は、「数式・ステップ」「形状」「コード行」を横並びにして、バグが出やすい形状不整合（`batch_first` や `reshape` の前後）を追いやすくするための図です。
+さらに `B`（バッチ）、`T_q / T_k`（系列長）、`d_model`（隠れ次元）、`h`（ヘッド数）、`d_k / d_v`（ヘッド次元）、`V`（語彙サイズ）を固定し、層ごとの読み違いを防いでいます。
 
-4. **「動かせる最小形」の提示（`MiniEncoderDecoderTransformer`）**
-   上記の対応関係を机上の空論で終わらせず、`encode()`・`decode()`・`forward()` と学習／推論ループ（`train()` / `eval()` + `no_grad()`）に落とし込んだ雛形としてまとめています。
+- 次元関係式の目安: `d_model = h * d_k`（通常 `d_k = d_v`）、Self-Attention では `T_q = T_k = T`、Cross-Attention では `Q` がターゲット側（`T_t`）、`K/V` がエンコーダ記憶側（`T_s`）。
+
+2. **「データの形状と変遷」の流れ（計算ステップ × Tensor形状）**
+
+入力ID `(B, T_s)` が、埋め込み・位置加算 `(B, T, D)` → ヘッド分割 `(B, h, T, d_k)` → 注意行列 `(B, h, T_q, T_k)` → FFN拡張 `(B, T, d_ff)` → Logits `(B, T_t, V)` → 損失計算用 `(B*T_t, V)` と姿を変える流れを示しています。
+
+特に Attention行列 `(B, h, T_q, T_k)` が系列長の2乗 $$O(T^2)$$ で膨らむボトルネックであることを明示し、「なぜ長文でメモリが詰まるのか」「なぜマスクやKVキャッシュが必要になるのか」の理由につなげています。
+
+3. **「計算ステップ×Tensor形状×PyTorchコード」の関連イメージ**
+
+[`計算ステップ×Tensor形状×PyTorchコード関連図`](#31-計算ステップtensor形状pytorchコード関連図) は、「数式・ステップ」「形状」「コード行」を横並びにして、バグが出やすい形状不整合（`batch_first` や `reshape` の前後）を追いやすくするための図です。
+
+[`Transformer テンソル形状の視覚化（軸の階層と立体イメージ）`](#32-transformer-テンソル形状の視覚化軸の階層と立体イメージ) は、各軸が表す構造（2D表・3D特徴・並列ヘッド・正方行列）を視覚化するための図です。
+
+4. **「最小実装コード」の提示（`MiniEncoderDecoderTransformer`）**
+
+上記の対応関係を机上の空論で終わらせず、`encode()`・`decode()`・`forward()` と学習／推論ループ（`train()` / `eval()` + `no_grad()`）に落とし込んだ雛形としてまとめています。
 
 ## 1. 用語集（共通用語・次元記号）
 
@@ -71,9 +79,9 @@ sidebar:
 | :--- | :--- |
 | 入力ID取得 | `src_ids`, `tgt_in` を `(B, T_s)`, `(B, T_t)`（`int64`）として用意する。 |
 | 埋め込み＋位置加算 | `Embedding` で `(B, T, d_model)` へ変換し、`PositionalEncoding`（`(1, max_len, d_model)` のバッファ）を加算する。 |
-| 線形射影・ヘッド分割 | $Q, K, V$ を射影後、スクラッチ／概念上は `view(B, T, h, d_k).transpose(1, 2)` で `(B, h, T, d_k)`（$V$ は `d_v`）へ並べ替える。※最小実装コードでは `nn.MultiheadAttention(..., batch_first=True)` 内部で処理。 |
-| 点積注意・マスキング | $S = QK^{\top}/\sqrt{d_k}$ を計算し、因果マスク（`diagonal=1` のブール上三角）を加算して `softmax` で `(B, h, T_q, T_k)` の重みを得る。ここが $O(T^2)$ のメモリ・計算律速になる。 |
-| 結合・出力射影 | 重みと $V$ の加重和を全ヘッド結合し、`out_proj`（`nn.MultiheadAttention` 内包）で `(B, T_q, d_model)` へ戻す。 |
+| 線形射影・ヘッド分割 | $$Q, K, V$$ を射影後、スクラッチ／概念上は `view(B, T, h, d_k).transpose(1, 2)` で `(B, h, T, d_k)`（$$V$$ は `d_v`）へ並べ替える。※最小実装コードでは `nn.MultiheadAttention(..., batch_first=True)` 内部で処理。 |
+| 点積注意・マスキング | $$S = QK^{\top}/\sqrt{d_k}$$ を計算し、因果マスク（`diagonal=1` のブール上三角）を加算して `softmax` で `(B, h, T_q, T_k)` の重みを得る。ここが $$O(T^2)$$ のメモリ・計算律速になる。 |
+| 結合・出力射影 | 重みと $$V$$ の加重和を全ヘッド結合し、`out_proj`（`nn.MultiheadAttention` 内包）で `(B, T_q, d_model)` へ戻す。 |
 | 残差接続・LayerNorm | `norm1(x + dropout(attn_out))` を適用し、Decoder では `cross_attn(y, mem, mem)` と `norm_cross` / `norm2` を重ねる。 |
 | FFN 中間拡張 | `Linear(d_model, d_ff) → GELU → Dropout → Linear(d_ff, d_model)` で一時的に `d_ff` へ拡張してから戻す。 |
 | Logits・損失展開 | `self.proj(y)` で `(B, T_t, V)` を出し、`reshape(-1, V)` で `(B*T_t, V)` に平坦化して `nn.CrossEntropyLoss` へ渡す（パディング時は `ignore_index` を指定）。 |
