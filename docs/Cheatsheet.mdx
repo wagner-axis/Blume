@@ -21,7 +21,7 @@ Published on: Dec 2026 ,Last updated: Dec 2026
 
 - 次元関係式の目安: `d_model = h * d_k`（通常 `d_k = d_v`）、Self-Attention では `T_q = T_k = T`、Cross-Attention では `Q` がターゲット側（`T_t`）、`K/V` がエンコーダ記憶側（`T_s`）。
 
-- 変換とメモリ共有の勘所: [実装例でのコードイメージ](#変換とメモリ共有-実装例)。
+- 変換とメモリ共有の勘所: データ構造について、[比較と変換のイメージ](#比較と変換のイメージ)と[変換とメモリ共有の実装例](#変換とメモリ共有の実装例)。
 
 ### 0.2 「データの形状と変遷」の流れ（計算ステップ × Tensor形状）
 
@@ -79,6 +79,8 @@ Published on: Dec 2026 ,Last updated: Dec 2026
 
 Transformer の実装では、前処理から学習・推論にかけてデータの構造が **Python リスト → NumPy `ndarray` → PyTorch `Tensor`** へと変化します。
 
+#### 比較と変換のイメージ
+
 | データ構造 | メモリ配置・特徴 | 主な役割（Transformer での使い分け） |
 | :--- | :--- | :--- |
 | **Python リスト (`list`)** | ヒープ上のオブジェクトへの**ポインタ配列**（型混在可・連続メモリではない） | テキスト分割、トークンIDの収集、可変長バッチの組み立て前処理 |
@@ -87,7 +89,7 @@ Transformer の実装では、前処理から学習・推論にかけてデー�
 
 ![Python リスト vs. NumPy ndarray vs. PyTorch Tensor 内部構造比較](./images/list_ndarray_tensor_structure.jpeg)
 
-#### 変換とメモリ共有: 実装例
+#### 変換とメモリ共有の実装例
 
 ```python
 import numpy as np
