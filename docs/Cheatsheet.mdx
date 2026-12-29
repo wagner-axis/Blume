@@ -88,6 +88,7 @@ Transformer の実装では、前処理から学習・推論にかけてデー�
 | **PyTorch `Tensor`** | 連続/ストライド記憶域 ＋ **Device（CPU/GPU/MPS）** ＋ **Autograd（自動微分）** | `encode()` / `decode()` の順伝播、`CrossEntropyLoss` と `backward()` による学習 |
 
 ![Python リスト vs. NumPy ndarray vs. PyTorch Tensor 内部構造比較](./images/list_ndarray_tensor_structure.jpeg)
+![Python リスト vs. NumPy ndarray vs. PyTorch Tensor 内部構造比較](./images/list_ndarray_tensor_structure-dark.jpeg)
 
 #### 変換とメモリ共有の実装例
 
@@ -119,18 +120,19 @@ back_to_np = src_ids.detach().cpu().numpy()         # GPU上の場合は .cpu() 
 | FFN 中間拡張 | `Linear(d_model, d_ff) → GELU → Dropout → Linear(d_ff, d_model)` で一時的に `d_ff` へ拡張してから戻す。 |
 | Logits・損失展開 | `self.proj(y)` で `(B, T_t, V)` を出し、`reshape(-1, V)` で `(B*T_t, V)` に平坦化して `nn.CrossEntropyLoss` へ渡す（パディング時は `ignore_index` を指定）。 |
 
-
 ## 3. 図解の読み方（関連性）
 
 ### 3.1 計算ステップ×Tensor形状×PyTorchコードの関連イメージ
 
 ![計算ステップとTensor形状とPyTorchコード関連図](./images/step_code_shape_mapping.jpeg)
+![計算ステップとTensor形状とPyTorchコード関連図](./images/step_code_shape_mapping-dark.jpeg)
 
 計算ステップとTensor形状とPyTorchコード関連図：左の「計算ステップ」、中央の「Tensor形状の変化」（代表例・一部省略あり）、右の「PyTorchコード対応」を横並びで結び、どの数式・形状変換がどのクラス／メソッドに実装されているかを確認できるようにしています。
 
 ### 3.2 テンソル形状の視覚化（軸の階層と立体イメージ）
 
 ![テンソル形状（軸の階層と立体イメージ）](./images/tensor_shapes_visual.jpeg)
+![テンソル形状（軸の階層と立体イメージ）](./images/tensor_shapes_visual-dark.jpeg)
 
 テンソル形状（軸の階層と立体イメージ）：各計算ステップの軸の階層（左から `B → T → h → D/d_k/d_ff/V`）と、2D行列・3D立体・並列ヘッド・$$O(T^2)$$ 律速の立体イメージを対応付けています。
 
